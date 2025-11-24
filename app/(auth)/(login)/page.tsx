@@ -1,0 +1,128 @@
+import { useRouter } from "expo-router";
+import { Controller } from "react-hook-form";
+import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { useLogin } from "./useLogin";
+
+export default function LoginPage() {
+  const router = useRouter();
+  const { 
+    control, 
+    handleSubmit, 
+    errors, 
+    validateLogin 
+  } = useLogin();
+
+  return (
+    <View style={styles.container}>
+      <Text style={styles.title}>Hai, Selamat Datang!</Text>
+
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <>
+            <TextInput
+              placeholder="Email"
+              value={field.value}
+              onChangeText={field.onChange}
+              style={styles.input}
+              keyboardType="email-address"
+            />
+            {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
+          </>
+        )}
+      />
+
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <>
+            <TextInput
+              placeholder="Password"
+              secureTextEntry
+              value={field.value}
+              onChangeText={field.onChange}
+              style={styles.input}
+            />
+            {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
+          </>
+        )}
+      />
+
+      <TouchableOpacity onPress={handleSubmit(validateLogin)} style={styles.loginButton}>
+        <Text style={styles.loginText}>Masuk</Text>
+      </TouchableOpacity>
+
+      <Text style={styles.separator}>──── Lanjut Dengan ────</Text>
+
+      <TouchableOpacity style={styles.googleButton}>
+        <Text style={styles.googleText}>Google</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
+        <Text style={styles.signupText}>Buat Akun Baru</Text>
+      </TouchableOpacity>
+    </View>
+  );
+}
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#ffffff",
+    paddingHorizontal: 24,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 24,
+    fontWeight: "600",
+    marginBottom: 32,
+    textAlign: "center",
+  },
+  input: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    borderRadius: 12,
+    paddingHorizontal: 16,
+    paddingVertical: 12,
+    marginBottom: 12,
+  },
+  error: {
+    color: "red",
+    fontSize: 14,
+    marginBottom: 8,
+  },
+  loginButton: {
+    backgroundColor: "#2563eb",
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginBottom: 16,
+  },
+  loginText: {
+    color: "#ffffff",
+    textAlign: "center",
+    fontWeight: "600",
+  },
+  separator: {
+    textAlign: "center",
+    color: "#9ca3af",
+    marginBottom: 12,
+  },
+  googleButton: {
+    borderWidth: 1,
+    borderColor: "#ccc",
+    paddingVertical: 12,
+    borderRadius: 12,
+    marginBottom: 24,
+  },
+  googleText: {
+    textAlign: "center",
+    fontWeight: "600",
+  },
+  signupText: {
+    textAlign: "center",
+    color: "#2563eb",
+    fontWeight: "600",
+  },
+});

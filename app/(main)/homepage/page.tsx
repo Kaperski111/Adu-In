@@ -100,7 +100,7 @@ export default function HomePage() {
             style={styles.iconButton}
             onPress={() => {
               onTabPress("history");
-              router.push("/");
+              router.push("/(main)/reportdetail/page");
             }}
           >
             <Image source={historyIcon} style={styles.icon} />

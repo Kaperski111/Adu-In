@@ -31,7 +31,6 @@ export const useLogin = () => {
 
             if (error) {
                 alert("Email or Password is incorrect");
-                console.log(" Supabase login error:", error);
                 return;
             }
 
@@ -42,9 +41,7 @@ export const useLogin = () => {
 
             await AsyncStorage.setItem("currentUser", JSON.stringify(user));
 
-            console.log("✅ Login successful:", user);
-
-            router.push("/(main)/homepage/page");
+            router.replace("/(main)/profile/page");
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);

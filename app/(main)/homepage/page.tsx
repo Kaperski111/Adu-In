@@ -1,8 +1,9 @@
-import React, { useCallback } from "react";
-import { View, TextInput, StyleSheet } from "react-native";
 import { Ionicons } from "@expo/vector-icons";
-import BottomNavBar from "../../../components/ui/bottomNavBar";
 import { useFocusEffect } from "expo-router";
+import React, { useCallback } from "react";
+import { StyleSheet, TextInput, View } from "react-native";
+import MapView from "react-native-maps";
+import BottomNavBar from "../../../components/ui/bottomNavBar";
 import { useMap } from "./useHomepage";
 
 export default function HomePage() {
@@ -17,6 +18,15 @@ export default function HomePage() {
   return (
     <View style={{ flex: 1, backgroundColor: "#eeeeee" }}>
       <View style={{ flex: 1 }} />
+      <MapView
+        style={StyleSheet.absoluteFillObject}
+        initialRegion={{
+          latitude: -6.2,
+          longitude: 106.816666,
+          latitudeDelta: 0.05,
+          longitudeDelta: 0.05,
+        }}
+      />
 
       <View style={styles.searchBar}>
         <Ionicons name="search" size={27} color="#888" />

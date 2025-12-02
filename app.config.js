@@ -1,7 +1,9 @@
-{
+import 'dotenv/config';
+
+export default{
   "expo": {
-    "name": "testApp",
-    "slug": "testApp",
+    "name": "AduIn",
+    "slug": "aduin",
     "version": "1.0.0",
     "orientation": "portrait",
     "icon": "./assets/images/icon.png",
@@ -20,7 +22,12 @@
       },
       "edgeToEdgeEnabled": true,
       "predictiveBackGestureEnabled": false,
-      "package": "com.anonymous.testApp"
+      "package": "com.anonymous.aduin",
+      "config": {
+        "googleMaps": {
+          "apiKey": process.env.GOOGLE_MAPS_API_KEY
+        }
+      }
     },
     "web": {
       "output": "static",

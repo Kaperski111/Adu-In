@@ -7,7 +7,7 @@ import BottomNavBar from "../../../components/ui/bottomNavBar";
 import { useMap } from "./useHomepage";
 
 export default function HomePage() {
-  const { activeTab, onTabPress, searchText, onSearchChange, resetActiveTab } = useMap();
+  const { activeTab, onTabPress, searchText, onSearchChange, resetActiveTab, location } = useMap();
 
   useFocusEffect(
     useCallback(() => {
@@ -20,12 +20,16 @@ export default function HomePage() {
       <View style={{ flex: 1 }} />
       <MapView
         style={StyleSheet.absoluteFillObject}
-        initialRegion={{
-          latitude: -6.2,
-          longitude: 106.816666,
-          latitudeDelta: 0.05,
-          longitudeDelta: 0.05,
-        }}
+        initialRegion={
+          location
+            ? {
+                latitude: location.latitude,
+                longitude: location.longitude,
+                latitudeDelta: 0.01,
+                longitudeDelta: 0.01,
+              }
+            : undefined
+        }
       />
 
       <View style={styles.searchBar}>

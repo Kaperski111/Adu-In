@@ -13,7 +13,20 @@ import { useAddReport } from "./useAddReport";
 
 export default function AddReportPage() {
   const router = useRouter();
-  const { imageUri, takePhoto, retakePhoto } = useAddReport();
+  const { 
+    imageUri, 
+    namaPelapor,
+    judul,
+    deskripsi, 
+    takePhoto, 
+    retakePhoto, 
+    setNamaPelapor,
+    setJudul,
+    setDeskripsi,
+    handleSubmit,
+    isSubmitting,
+    isFormValid
+  } = useAddReport();
 
   return (
     <View style={styles.container}>
@@ -58,19 +71,18 @@ export default function AddReportPage() {
           placeholder="Nama Pelapor..."
           placeholderTextColor="#9CA3AF"
           style={styles.input}
+          value={namaPelapor}
+          onChangeText={setNamaPelapor}
         />
 
-        {/* Alamat Input */}
+        {/* Judul Input */}
         <TextInput
-          placeholder="Masukkan Alamat..."
+          placeholder="Judul..."
           placeholderTextColor="#9CA3AF"
           style={styles.input}
+          value={judul}
+          onChangeText={setJudul}
         />
-
-        {/* Pilih Titik Button */}
-        <TouchableOpacity style={styles.pilihTitikButton}>
-          <Text style={styles.pilihTitikText}>Pilih titik</Text>
-        </TouchableOpacity>
 
         {/* Keterangan Text Area */}
         <TextInput
@@ -80,11 +92,25 @@ export default function AddReportPage() {
           multiline
           numberOfLines={6}
           textAlignVertical="top"
+          value={deskripsi}
+          onChangeText={setDeskripsi}
         />
 
         {/* Lapor Button */}
-        <TouchableOpacity style={styles.laporButton} disabled>
-          <Text style={styles.laporButtonText}>Lapor</Text>
+        <TouchableOpacity 
+          style={[
+            styles.laporButton, 
+            isFormValid && styles.laporButtonActive
+          ]} 
+          disabled={!isFormValid || isSubmitting}
+          onPress={handleSubmit}
+        >
+          <Text style={[
+            styles.laporButtonText,
+            isFormValid && styles.laporButtonTextActive
+          ]}>
+            {isSubmitting ? "Mengirim..." : "Lapor"}
+          </Text>
         </TouchableOpacity>
       </ScrollView>
     </View>
@@ -167,20 +193,6 @@ const styles = StyleSheet.create({
     marginBottom: 16,
     fontFamily: "PlusJakartaSans",
   },
-  pilihTitikButton: {
-    alignSelf: "flex-start",
-    backgroundColor: "#F3F4F6",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 8,
-    marginBottom: 16,
-  },
-  pilihTitikText: {
-    fontSize: 14,
-    color: "#6B7280",
-    fontWeight: "500",
-    fontFamily: "PlusJakartaSans",
-  },
   textArea: {
     width: "100%",
     backgroundColor: "#F9FAFB",
@@ -202,10 +214,16 @@ const styles = StyleSheet.create({
     alignItems: "center",
     marginBottom: 20,
   },
+  laporButtonActive: {
+    backgroundColor: "#3B82F6",
+  },
   laporButtonText: {
     fontSize: 16,
     fontWeight: "600",
     color: "#9CA3AF",
     fontFamily: "PlusJakartaSans",
+  },
+  laporButtonTextActive: {
+    color: "#FFFFFF",
   },
 });

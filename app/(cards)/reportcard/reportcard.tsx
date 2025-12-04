@@ -1,32 +1,46 @@
-import { ReportDetail } from "@/model/report/report-entity";
+import { Report } from "@/model/report/report-entity";
 import { Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 
-type ReportCardProps = ReportDetail & {
+type ReportCardProps = Report & {
   onPress?: () => void;
 };
 
 export default function ReportCard({
   id,
-  namaPelapor,
-  lokasi,
-  tanggal,
-  deskripsi,
+  judul,
   imageUrl,
   status,
+  tanggal,
+  alamat,
   onPress,
 }: ReportCardProps) {
+  // Format tanggal dari ISO string ke format "DD/MM/YYYY - HH.MM"
+  const formatTanggal = (tanggalString: string) => {
+    try {
+      const date = new Date(tanggalString);
+      const day = date.getDate().toString().padStart(2, "0");
+      const month = (date.getMonth() + 1).toString().padStart(2, "0");
+      const year = date.getFullYear();
+      const hours = date.getHours().toString().padStart(2, "0");
+      const minutes = date.getMinutes().toString().padStart(2, "0");
+      return `${day}/${month}/${year} - ${hours}.${minutes}`;
+    } catch {
+      return tanggalString; // Return as-is if parsing fails
+    }
+  };
+
   return (
     <TouchableOpacity style={styles.card} onPress={onPress}>
       <Image source={{ uri: imageUrl }} style={styles.image} />
 
       <View style={styles.content}>
-        <Text style={styles.title}>{deskripsi}</Text>
+        <Text style={styles.title}>{judul}</Text>
 
         <Text style={styles.status}>{status}</Text>
 
-        <Text style={styles.date}>{tanggal}</Text>
+        <Text style={styles.date}>{formatTanggal(tanggal)}</Text>
 
-        <Text style={styles.address}>{lokasi}</Text>
+        <Text style={styles.address}>{alamat}</Text>
       </View>
     </TouchableOpacity>
   );

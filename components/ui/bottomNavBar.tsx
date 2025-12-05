@@ -1,11 +1,11 @@
-import { View, TouchableOpacity, Image, StyleSheet } from "react-native";
 import { useRouter } from "expo-router";
-import homeIcon from "../../assets/images/homeIcon.png";
+import { Image, StyleSheet, TouchableOpacity, View } from "react-native";
+import type { TabType } from "../../app/(main)/homepage/useHomepage";
 import addReportIcon from "../../assets/images/addReportIcon.png";
 import historyIcon from "../../assets/images/historyIcon.png";
-import userIcon from "../../assets/images/userIcon.png";
+import homeIcon from "../../assets/images/homeIcon.png";
 import underlineIcon from "../../assets/images/underlineIcon.png";
-import type { TabType } from "../../app/(main)/homepage/useHomepage";
+import userIcon from "../../assets/images/userIcon.png";
 
 type BottomNavBarProps = {
   activeTab: TabType;
@@ -27,7 +27,7 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
           style={styles.iconButton}
           onPress={() => {
             onTabPress("report");
-            router.push("/");
+            router.push("/(main)/addreport/page");
           }}
         >
           <Image source={addReportIcon} style={styles.icon} />

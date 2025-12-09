@@ -1,5 +1,5 @@
 import { View, Text, FlatList, Image, TouchableOpacity, Pressable } from "react-native";
-import { router, Stack } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
 import useReportHistory from "./useReportHistory";
 import BottomNavBar from "../../../components/ui/bottomNavBar";
 import { Ionicons } from "@expo/vector-icons";
@@ -7,9 +7,18 @@ import trashIcon from "../../../assets/images/trashIcon.png"
 import redTrashIcon from "../../../assets/images/redTrashIcon.png"
 import cancelIcon from "../../../assets/images/cancelUpdateIcon.png"
 import SuccessModal from "../../../components/ui/successModal";
+import { useCallback } from "react";
+
+
 
 export default function ReportHistoryPage() {
     const { data, loading, activeTab, onTabPress, setSelectedId, setShowConfirm, setShowSuccess, showConfirm, deleteReport, showSuccess, setIsDeleteMode, isDeleteMode } = useReportHistory();
+
+    useFocusEffect(
+        useCallback(() => {
+            onTabPress("history");
+        }, [])
+    );
 
     const formatDate = (dateStr: string) => {
         const d = new Date(dateStr);

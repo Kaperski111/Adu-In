@@ -12,18 +12,22 @@ export default function ChangePasswordPage() {
         resolveUpdate
     } = useChangePassword();
 
-    if (loading) return <Text>Loading...</Text>;
+    // if (loading) return <Text>Loading...</Text>;
 
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
             <View style={styles.container}>
 
-                <TouchableOpacity onPress={backToProfile} style={styles.backButton}>
-                    <Icon name="chevron-back" size={28} color="#000" />
-                </TouchableOpacity>
+                <View style={styles.headerRow}>
+                    <TouchableOpacity onPress={backToProfile}>
+                        <Icon name="chevron-back" size={28} color="#000" />
+                    </TouchableOpacity>
 
-                <Text style={styles.headerTitle}>Kata Sandi</Text>
+                    <Text style={styles.headerTitle}>Kata Sandi</Text>
+
+                    <View style={{ width: 28 }} /> {/* Supaya judul tetap center */}
+                </View>
 
                 <View style={styles.paddingBox}>
 
@@ -78,17 +82,28 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
 
+    headerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        paddingHorizontal: 20,
+        paddingTop: 20,
+        marginBottom: 25,
+    },
+
+
     backButton: {
         alignSelf: "flex-start",
         marginLeft: 20,
-        marginBottom: 10,
+        marginTop: 0,
     },
 
     headerTitle: {
         fontSize: 24,
         fontWeight: "700",
         color: "#000",
-        marginBottom: 25,
+        marginBottom: 0,
     },
 
     paddingBox: {

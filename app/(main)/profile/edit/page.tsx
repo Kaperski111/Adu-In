@@ -1,8 +1,11 @@
 import { Controller } from "react-hook-form";
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useEditProfile } from "./useEditProfile";
+import { Stack, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
+import cancelEditIcon from "@/assets/images/cancelUpdateIcon.png"
 
-export default function EditProfilePage(){
+export default function EditProfilePage() {
     const {
         control,
         loading,
@@ -11,67 +14,70 @@ export default function EditProfilePage(){
         resolveUpdate
     } = useEditProfile();
 
-    if (loading) return <Text>Loading...</Text>;
+    // if (loading) return <Text>Loading...</Text>;
 
     return (
-        <View style={styles.container}>
+        <>
+            <Stack.Screen options={{ headerShown: false }} />
+            <View style={styles.container}>
 
-            <TouchableOpacity style={styles.cancelButton} onPress={backToMain}>
-                <Text style={styles.cancelText}>Cancel</Text>
-            </TouchableOpacity>
-
-            <View style={styles.headerBox}>
-                <Text style={styles.headerTitle}>Profil</Text>
-            </View>
-
-            <View style={styles.contentBox}>
-                <Controller
-                    control={control}
-                    name="profilePicture"
-                    render={({ field }) => (
-                        <TouchableOpacity onPress={pickImage}>
-                            <Image
-                                source={
-                                    field.value
-                                        ? { uri: field.value }
-                                        : require("../../../../assets/images/Default_pfp.jpg")
-                                }
-                                style={styles.profileImage}
-                            />
-                        </TouchableOpacity>
-                    )}
-                />
-
-                <Controller
-                    control={control}
-                    name="username"
-                    render={({ field }) => (
-                        <TextInput
-                            style={styles.input}
-                            editable={true}
-                            value={field.value}
-                            onChangeText={field.onChange}
-                        />
-                    )}
-                />
-
-                <Controller
-                    control={control}
-                    name="email"
-                    render={({ field }) => (
-                        <TextInput
-                            style={[styles.input, styles.emailInput]}
-                            editable={false}
-                            value={field.value}
-                        />
-                    )}
-                />
-
-                <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
-                    <Text style={styles.updateText}>Perbarui</Text>
+                <TouchableOpacity style={styles.cancelButton} onPress={backToMain}>
+                   <Image source={cancelEditIcon} style={{ width: 72, height: 24 }}></Image>
                 </TouchableOpacity>
+
+                <View style={styles.headerBox}>
+                    <Text style={styles.headerTitle}>Profil</Text>
+                </View>
+
+                <View style={styles.contentBox}>
+                    <Controller
+                        control={control}
+                        name="profilePicture"
+                        render={({ field }) => (
+                            <TouchableOpacity onPress={pickImage}>
+                                <Image
+                                    source={
+                                        field.value
+                                            ? { uri: field.value }
+                                            : require("../../../../assets/images/Default_pfp.jpg")
+                                    }
+                                    style={styles.profileImage}
+                                />
+                            </TouchableOpacity>
+                        )}
+                    />
+
+                    <Controller
+                        control={control}
+                        name="username"
+                        render={({ field }) => (
+                            <TextInput
+                                style={styles.input}
+                                editable={true}
+                                value={field.value}
+                                onChangeText={field.onChange}
+                            />
+                        )}
+                    />
+
+                    <Controller
+                        control={control}
+                        name="email"
+                        render={({ field }) => (
+                            <TextInput
+                                style={[styles.input, styles.emailInput]}
+                                editable={false}
+                                value={field.value}
+                            />
+                        )}
+                    />
+
+                    <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
+                        <Text style={styles.updateText}>Perbarui</Text>
+                    </TouchableOpacity>
+                </View>
             </View>
-        </View>
+        </>
     );
 }
 
@@ -87,10 +93,9 @@ const styles = StyleSheet.create({
         top: 45,
         right: 20,
         zIndex: 10,
-        backgroundColor: "#ffffffaa",
-        paddingHorizontal: 18,
+        // backgroundColor: "#ffffffaa",
         paddingVertical: 8,
-        borderRadius: 20,
+        // borderRadius: 20,
     },
     cancelText: {
         color: "#DF4B4B",
@@ -111,6 +116,7 @@ const styles = StyleSheet.create({
         fontSize: 30,
         fontWeight: "700",
         marginTop: 20,
+        marginBottom: 50,
     },
 
     contentBox: {

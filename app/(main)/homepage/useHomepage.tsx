@@ -42,6 +42,11 @@ export function useMap() {
     setActiveTab(tab);
   };
 
+  const [mapData, setMapData] = useState<any[]>([]); // placeholder
+  const [searchText, setSearchText] = useState("");
+  const [location, setLocation] = useState<any>(null);
+  const mapService = new MapService();
+
   //update search
   const onSearchChange = (text: string) => {
     setSearchText(text);

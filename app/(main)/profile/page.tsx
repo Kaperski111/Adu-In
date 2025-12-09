@@ -1,7 +1,11 @@
 import { Controller } from "react-hook-form";
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useProfile } from "./useProfile";
-import { Stack } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
+import BottomNavBar from "@/components/ui/bottomNavBar";
+import editProfileIcon from "@/assets/images/editReportIcon.png"
+import { Ionicons } from "@expo/vector-icons";
+import { useCallback } from "react";
 
 export default function ProfilePage() {
     const {
@@ -9,23 +13,36 @@ export default function ProfilePage() {
         loading,
         goToEdit,
         goToChangePassword,
-        backToMain
+        backToMain,
+        activeTab,
+        onTabPress
     } = useProfile();
 
-    if (loading) return <Text>Loading...</Text>;
+    // if (loading) return <Text>Loading...</Text>;
+
+    useFocusEffect(
+        useCallback(() => {
+            onTabPress("user");
+        }, [])
+    );
 
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
             <View style={styles.container}>
-
                 <View style={styles.headerBox}>
+                    <TouchableOpacity
+                        style={styles.backIconBox}
+                        onPress={() => router.replace("/(main)/homepage/page")}
+                    >
+                        <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+                    </TouchableOpacity>
                     <Text style={styles.headerText}>
                         Profil
                     </Text>
 
                     <TouchableOpacity style={styles.editIconBox} onPress={goToEdit}>
-                        <Text style={styles.editIcon}>✎</Text>
+                        <Image source={editProfileIcon} style={{ width: 20, height: 20 }}></Image>
                     </TouchableOpacity>
                 </View>
 
@@ -70,6 +87,7 @@ export default function ProfilePage() {
                         <Text style={styles.logoutText}>Keluar</Text>
                     </TouchableOpacity>
                 </View>
+                <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
             </View>
         </>
     );
@@ -89,6 +107,15 @@ const styles = StyleSheet.create({
         borderBottomLeftRadius: 40,
         borderBottomRightRadius: 40,
         position: "relative",
+    },
+
+    backIconBox: {
+        position: "absolute",
+        top: 60,
+        left: 25,
+        backgroundColor: "#FFFFFF22",
+        padding: 10,
+        borderRadius: 50,
     },
 
     headerText: {

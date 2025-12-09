@@ -14,6 +14,7 @@ import useReport from "./useReportDetail";
 import editReportIcon from "../../../assets/images/editReportIcon.png";
 import cancelUpdateIcon from "../../../assets/images/cancelUpdateIcon.png";
 import { LaporanStatus } from "@/model/report/report-entity";
+import { Stack } from "expo-router";
 
 export default function ReportDetail() {
     const { laporan, loading, updateReport } = useReport();
@@ -67,87 +68,90 @@ export default function ReportDetail() {
 
 
     return (
-        <ScrollView style={styles.container}>
-            <View style={styles.blueBackground}>
-                <Text style={styles.headerTitle}>Detail Laporan</Text>
+        <>
+            <Stack.Screen options={{ headerShown: false }} />
+            <ScrollView style={styles.container}>
+                <View style={styles.blueBackground}>
+                    <Text style={styles.headerTitle}>Detail Laporan</Text>
 
-                {/* Edit Icon */}
-                {!isEditing && (
-                    <TouchableOpacity
-                        style={styles.editIconContainer}
-                        onPress={() => setIsEditing(true)}
-                    >
-                        <Image source={editReportIcon} style={styles.editIcon} />
-                    </TouchableOpacity>
-                )}
+                    {/* Edit Icon */}
+                    {!isEditing && (
+                        <TouchableOpacity
+                            style={styles.editIconContainer}
+                            onPress={() => setIsEditing(true)}
+                        >
+                            <Image source={editReportIcon} style={styles.editIcon} />
+                        </TouchableOpacity>
+                    )}
 
-                {/* Cancel Update Icon */}
-                {isEditing && (
-                    <TouchableOpacity
-                        style={styles.cancelUpdateContainer}
-                        onPress={handleCancel}
-                    >
-                        <Image source={cancelUpdateIcon} style={styles.cancelUpdateIcon} />
-                    </TouchableOpacity>
-                )}
+                    {/* Cancel Update Icon */}
+                    {isEditing && (
+                        <TouchableOpacity
+                            style={styles.cancelUpdateContainer}
+                            onPress={handleCancel}
+                        >
+                            <Image source={cancelUpdateIcon} style={styles.cancelUpdateIcon} />
+                        </TouchableOpacity>
+                    )}
 
-                <Image source={{ uri: laporan.imageUrl }} style={styles.bgImage} />
-            </View>
-
-            <View style={styles.card}>
-                <Text style={styles.laporanTitle}>Jalan Berlubang</Text>
-
-                <TextInput
-                    style={styles.input}
-                    value={form.namaPelapor}
-                    editable={isEditing}
-                    onChangeText={(t) => setForm({ ...form, namaPelapor: t })}
-                />
-
-                <TextInput
-                    style={styles.input}
-                    value={form.lokasi}
-                    editable={isEditing}
-                    onChangeText={(t) => setForm({ ...form, lokasi: t })}
-                />
-
-                <TextInput
-                    style={styles.input}
-                    value={form.tanggal}
-                    editable={isEditing}
-                    onChangeText={(t) => setForm({ ...form, tanggal: t })}
-                />
-
-                {/* Status Dropdown */}
-                <View style={styles.dropdown}>
-                    <Picker
-                        selectedValue={form.status}
-                        enabled={isEditing}
-                        onValueChange={(val) => setForm({ ...form, status: val })}
-                        dropdownIconColor="#333"
-                    >
-                        <Picker.Item label="PENDING" value="PENDING" />
-                        <Picker.Item label="ON PROGRESS" value="ON PROGRESS" />
-                        <Picker.Item label="DONE" value="DONE" />
-                    </Picker>
+                    <Image source={{ uri: laporan.imageUrl }} style={styles.bgImage} />
                 </View>
 
-                <TextInput
-                    style={styles.description}
-                    value={form.deskripsi}
-                    editable={isEditing}
-                    multiline
-                    onChangeText={(t) => setForm({ ...form, deskripsi: t })}
-                />
+                <View style={styles.card}>
+                    <Text style={styles.laporanTitle}>Jalan Berlubang</Text>
 
-                {/* Perbarui Button */}
-                {isEditing && (
-                    <TouchableOpacity style={styles.updateBtn} onPress={handleUpdate}>
-                        <Text style={styles.updateBtnText}>Perbarui</Text>
-                    </TouchableOpacity>
-                )}
-            </View>
-        </ScrollView>
+                    <TextInput
+                        style={styles.input}
+                        value={form.namaPelapor}
+                        editable={isEditing}
+                        onChangeText={(t) => setForm({ ...form, namaPelapor: t })}
+                    />
+
+                    <TextInput
+                        style={styles.input}
+                        value={form.lokasi}
+                        editable={isEditing}
+                        onChangeText={(t) => setForm({ ...form, lokasi: t })}
+                    />
+
+                    <TextInput
+                        style={styles.input}
+                        value={form.tanggal}
+                        editable={isEditing}
+                        onChangeText={(t) => setForm({ ...form, tanggal: t })}
+                    />
+
+                    {/* Status Dropdown */}
+                    <View style={styles.dropdown}>
+                        <Picker
+                            selectedValue={form.status}
+                            enabled={isEditing}
+                            onValueChange={(val) => setForm({ ...form, status: val })}
+                            dropdownIconColor="#333"
+                        >
+                            <Picker.Item label="PENDING" value="PENDING" />
+                            <Picker.Item label="ON PROGRESS" value="ON PROGRESS" />
+                            <Picker.Item label="DONE" value="DONE" />
+                        </Picker>
+                    </View>
+
+                    <TextInput
+                        style={styles.description}
+                        value={form.deskripsi}
+                        editable={isEditing}
+                        multiline
+                        onChangeText={(t) => setForm({ ...form, deskripsi: t })}
+                    />
+
+                    {/* Perbarui Button */}
+                    {isEditing && (
+                        <TouchableOpacity style={styles.updateBtn} onPress={handleUpdate}>
+                            <Text style={styles.updateBtnText}>Perbarui</Text>
+                        </TouchableOpacity>
+                    )}
+                </View>
+            </ScrollView>
+        </>
     );
 }
 

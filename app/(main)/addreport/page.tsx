@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import {
   Image,
   ScrollView,
@@ -13,13 +13,13 @@ import { useAddReport } from "./useAddReport";
 
 export default function AddReportPage() {
   const router = useRouter();
-  const { 
-    imageUri, 
+  const {
+    imageUri,
     namaPelapor,
     judul,
-    deskripsi, 
-    takePhoto, 
-    retakePhoto, 
+    deskripsi,
+    takePhoto,
+    retakePhoto,
     setNamaPelapor,
     setJudul,
     setDeskripsi,
@@ -29,91 +29,94 @@ export default function AddReportPage() {
   } = useAddReport();
 
   return (
-    <View style={styles.container}>
-      {/* Header */}
-      <View style={styles.header}>
-        <TouchableOpacity onPress={() => router.back()}>
-          <Ionicons name="arrow-back" size={24} color="#000" />
-        </TouchableOpacity>
-        <Text style={styles.headerTitle}>Buat Laporan</Text>
-        <View style={{ width: 24 }} />
-      </View>
-
-      <ScrollView
-        style={styles.scrollView}
-        contentContainerStyle={styles.scrollContent}
-        showsVerticalScrollIndicator={false}
-      >
-        {/* Image Upload Area */}
-        <View style={styles.imageContainer}>
-          <TouchableOpacity 
-            style={[
-              styles.imageUploadArea,
-              imageUri && styles.imageUploadAreaFilled
-            ]} 
-            onPress={imageUri ? undefined : takePhoto}
-          >
-            {imageUri ? (
-              <Image source={{ uri: imageUri }} style={styles.image} />
-            ) : (
-              <Ionicons name="camera" size={40} color="#9CA3AF" />
-            )}
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={styles.container}>
+        {/* Header */}
+        <View style={styles.header}>
+          <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")}>
+            <Ionicons name="arrow-back" size={24} color="#000" />
           </TouchableOpacity>
-          {imageUri && (
-            <TouchableOpacity style={styles.retakeButton} onPress={retakePhoto}>
-              <Text style={styles.retakeButtonText}>Ambil ulang</Text>
-            </TouchableOpacity>
-          )}
+          <Text style={styles.headerTitle}>Buat Laporan</Text>
+          <View style={{ width: 24 }} />
         </View>
 
-        {/* Nama Pelapor Input */}
-        <TextInput
-          placeholder="Nama Pelapor..."
-          placeholderTextColor="#9CA3AF"
-          style={styles.input}
-          value={namaPelapor}
-          onChangeText={setNamaPelapor}
-        />
-
-        {/* Judul Input */}
-        <TextInput
-          placeholder="Judul..."
-          placeholderTextColor="#9CA3AF"
-          style={styles.input}
-          value={judul}
-          onChangeText={setJudul}
-        />
-
-        {/* Keterangan Text Area */}
-        <TextInput
-          placeholder="Keterangan..."
-          placeholderTextColor="#9CA3AF"
-          style={styles.textArea}
-          multiline
-          numberOfLines={6}
-          textAlignVertical="top"
-          value={deskripsi}
-          onChangeText={setDeskripsi}
-        />
-
-        {/* Lapor Button */}
-        <TouchableOpacity 
-          style={[
-            styles.laporButton, 
-            isFormValid && styles.laporButtonActive
-          ]} 
-          disabled={!isFormValid || isSubmitting}
-          onPress={handleSubmit}
+        <ScrollView
+          style={styles.scrollView}
+          contentContainerStyle={styles.scrollContent}
+          showsVerticalScrollIndicator={false}
         >
-          <Text style={[
-            styles.laporButtonText,
-            isFormValid && styles.laporButtonTextActive
-          ]}>
-            {isSubmitting ? "Mengirim..." : "Lapor"}
-          </Text>
-        </TouchableOpacity>
-      </ScrollView>
-    </View>
+          {/* Image Upload Area */}
+          <View style={styles.imageContainer}>
+            <TouchableOpacity
+              style={[
+                styles.imageUploadArea,
+                imageUri && styles.imageUploadAreaFilled
+              ]}
+              onPress={imageUri ? undefined : takePhoto}
+            >
+              {imageUri ? (
+                <Image source={{ uri: imageUri }} style={styles.image} />
+              ) : (
+                <Ionicons name="camera" size={40} color="#9CA3AF" />
+              )}
+            </TouchableOpacity>
+            {imageUri && (
+              <TouchableOpacity style={styles.retakeButton} onPress={retakePhoto}>
+                <Text style={styles.retakeButtonText}>Ambil ulang</Text>
+              </TouchableOpacity>
+            )}
+          </View>
+
+          {/* Nama Pelapor Input */}
+          <TextInput
+            placeholder="Nama Pelapor..."
+            placeholderTextColor="#9CA3AF"
+            style={styles.input}
+            value={namaPelapor}
+            onChangeText={setNamaPelapor}
+          />
+
+          {/* Judul Input */}
+          <TextInput
+            placeholder="Judul..."
+            placeholderTextColor="#9CA3AF"
+            style={styles.input}
+            value={judul}
+            onChangeText={setJudul}
+          />
+
+          {/* Keterangan Text Area */}
+          <TextInput
+            placeholder="Keterangan..."
+            placeholderTextColor="#9CA3AF"
+            style={styles.textArea}
+            multiline
+            numberOfLines={6}
+            textAlignVertical="top"
+            value={deskripsi}
+            onChangeText={setDeskripsi}
+          />
+
+          {/* Lapor Button */}
+          <TouchableOpacity
+            style={[
+              styles.laporButton,
+              isFormValid && styles.laporButtonActive
+            ]}
+            disabled={!isFormValid || isSubmitting}
+            onPress={handleSubmit}
+          >
+            <Text style={[
+              styles.laporButtonText,
+              isFormValid && styles.laporButtonTextActive
+            ]}>
+              {isSubmitting ? "Mengirim..." : "Lapor"}
+            </Text>
+          </TouchableOpacity>
+        </ScrollView>
+      </View>
+    </>
   );
 }
 
@@ -178,7 +181,7 @@ const styles = StyleSheet.create({
   retakeButtonText: {
     fontSize: 14,
     color: "#FFFFFF",
-    fontWeight: "500",
+    fontWeight: "600",
     fontFamily: "PlusJakartaSans",
   },
   input: {

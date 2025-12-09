@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { useFocusEffect } from "expo-router";
+import { Stack, useFocusEffect } from "expo-router";
 import React, { useCallback } from "react";
 import { StyleSheet, TextInput, View } from "react-native";
 import MapView from "react-native-maps";
@@ -16,36 +16,39 @@ export default function HomePage() {
   );
 
   return (
-    <View style={{ flex: 1, backgroundColor: "#eeeeee" }}>
-      <View style={{ flex: 1 }} />
-      <MapView
-        style={StyleSheet.absoluteFillObject}
-        initialRegion={
-          location
-            ? {
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
+      <View style={{ flex: 1, backgroundColor: "#eeeeee" }}>
+        <View style={{ flex: 1 }} />
+        <MapView
+          style={StyleSheet.absoluteFillObject}
+          initialRegion={
+            location
+              ? {
                 latitude: location.latitude,
                 longitude: location.longitude,
                 latitudeDelta: 0.01,
                 longitudeDelta: 0.01,
               }
-            : undefined
-        }
-      />
-
-      <View style={styles.searchBar}>
-        <Ionicons name="search" size={27} color="#888" />
-        <TextInput
-          placeholder="Search..."
-          style={styles.searchInput}
-          value={searchText}
-          onChangeText={onSearchChange}
+              : undefined
+          }
         />
+
+        <View style={styles.searchBar}>
+          <Ionicons name="search" size={27} color="#888" />
+          <TextInput
+            placeholder="Search..."
+            style={styles.searchInput}
+            value={searchText}
+            onChangeText={onSearchChange}
+          />
+        </View>
+
+        {/* bottom nav bar */}
+        <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+
       </View>
-
-      {/* bottom nav bar */}
-      <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
-
-    </View>
+    </>
   );
 }
 

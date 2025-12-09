@@ -1,75 +1,78 @@
 import { Controller } from "react-hook-form";
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useProfile } from "./useProfile";
+import { Stack } from "expo-router";
 
-export default function ProfilePage() { 
-    const { 
-        control, 
-        loading, 
-        goToEdit, 
+export default function ProfilePage() {
+    const {
+        control,
+        loading,
+        goToEdit,
         goToChangePassword,
-        backToMain 
-    } = useProfile(); 
+        backToMain
+    } = useProfile();
 
-    if (loading) return <Text>Loading...</Text>; 
+    if (loading) return <Text>Loading...</Text>;
 
-    return ( 
-        <View style={styles.container}> 
-            
-            <View style={styles.headerBox}> 
-                <Text style={styles.headerText}>
-                    Profil
-                </Text> 
-                
-                <TouchableOpacity style={styles.editIconBox} onPress={goToEdit}> 
-                    <Text style={styles.editIcon}>✎</Text> 
-                </TouchableOpacity> 
-            </View> 
-            
-            <View style={styles.profileSection}> 
-                <Controller 
-                    control={control} 
-                    name="profilePicture" 
-                    render={({ field }) => ( 
+    return (
+        <>
+            <Stack.Screen options={{ headerShown: false }} />
+            <View style={styles.container}>
+
+                <View style={styles.headerBox}>
+                    <Text style={styles.headerText}>
+                        Profil
+                    </Text>
+
+                    <TouchableOpacity style={styles.editIconBox} onPress={goToEdit}>
+                        <Text style={styles.editIcon}>✎</Text>
+                    </TouchableOpacity>
+                </View>
+
+                <View style={styles.profileSection}>
+                    <Controller
+                        control={control}
+                        name="profilePicture"
+                        render={({ field }) => (
                             <Image source={
-                                    field.value
+                                field.value
                                     ? { uri: field.value }
                                     : require('../../../assets/images/Default_pfp.jpg')
-                                } 
-                                style={styles.profileImage} 
-                            /> 
+                            }
+                                style={styles.profileImage}
+                            />
                         )
-                    } 
-                /> 
-                
-                <Controller 
-                    control={control} 
-                    name="username" 
-                    render={({ field }) => ( 
-                            <TextInput style={styles.input} editable={false} value={field.value} /> 
-                        )
-                    } 
-                /> 
-                
-                <Controller 
-                    control={control} 
-                    name="email" 
-                    render={({ field }) => ( 
-                            <TextInput style={styles.input} editable={false} value={field.value} /> 
-                        )
-                    } 
-                /> 
-                
-                <TouchableOpacity style={styles.logoutButton} onPress={goToChangePassword}> 
-                    <Text style={styles.logoutText}>Ganti Kata Sandi</Text> 
-                </TouchableOpacity>
+                        }
+                    />
 
-                <TouchableOpacity style={styles.logoutButton} onPress={backToMain}> 
-                    <Text style={styles.logoutText}>Keluar</Text> 
-                </TouchableOpacity> 
-            </View> 
-        </View>         
-    ); 
+                    <Controller
+                        control={control}
+                        name="username"
+                        render={({ field }) => (
+                            <TextInput style={styles.input} editable={false} value={field.value} />
+                        )
+                        }
+                    />
+                    <Controller
+                        control={control}
+                        name="email"
+                        render={({ field }) => (
+                            <TextInput style={styles.input} editable={false} value={field.value} />
+                        )
+                        }
+                    />
+
+                    <TouchableOpacity style={styles.logoutButton} onPress={goToChangePassword}>
+                        <Text style={styles.logoutText}>Ganti Kata Sandi</Text>
+                    </TouchableOpacity>
+
+                    <TouchableOpacity style={styles.logoutButton} onPress={backToMain}>
+                        <Text style={styles.logoutText}>Keluar</Text>
+                    </TouchableOpacity>
+                </View>
+            </View>
+        </>
+    );
 }
 
 const styles = StyleSheet.create({

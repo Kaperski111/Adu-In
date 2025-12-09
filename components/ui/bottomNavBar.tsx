@@ -18,7 +18,15 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
   return (
     <View style={styles.container}>
       <View style={styles.nav}>
-        <TouchableOpacity style={styles.iconButton} onPress={() => onTabPress("home")}>
+        <TouchableOpacity
+          style={styles.iconButton}
+          onPress={() => {
+            if (activeTab !== "home") {      
+              onTabPress("home");
+              router.replace("/(main)/homepage/page");
+            }
+          }}
+        >
           <Image source={homeIcon} style={styles.icon} />
           {activeTab === "home" && <Image source={underlineIcon} style={styles.underline} />}
         </TouchableOpacity>
@@ -26,8 +34,10 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
         <TouchableOpacity
           style={styles.iconButton}
           onPress={() => {
-            onTabPress("report");
-            router.push("/(main)/addreport/page");
+            if (activeTab !== "report") {
+              onTabPress("report");
+              router.push("/(main)/addreport/page");
+            }
           }}
         >
           <Image source={addReportIcon} style={styles.icon} />
@@ -37,8 +47,10 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
         <TouchableOpacity
           style={styles.iconButton}
           onPress={() => {
-            onTabPress("history");
-            router.push("/(main)/reportdetail/page");
+            if (activeTab !== "history") {
+              onTabPress("history");
+              router.push("/(main)/reporthistory/page");
+            }
           }}
         >
           <Image source={historyIcon} style={styles.icon} />
@@ -48,13 +60,16 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
         <TouchableOpacity
           style={styles.iconButton}
           onPress={() => {
-            onTabPress("user");
-            router.push("/(auth)/(login)/page");
+            if (activeTab !== "user") {
+              onTabPress("user");
+              router.push("/(auth)/(login)/page");
+            }
           }}
         >
           <Image source={userIcon} style={styles.icon} />
           {activeTab === "user" && <Image source={underlineIcon} style={styles.underline} />}
         </TouchableOpacity>
+
       </View>
     </View>
   );

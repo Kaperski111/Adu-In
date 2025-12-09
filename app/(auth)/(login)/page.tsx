@@ -1,4 +1,4 @@
-import { useRouter } from "expo-router";
+import { Stack, useRouter } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useLogin } from "./useLogin";
@@ -13,6 +13,8 @@ export default function LoginPage() {
   } = useLogin();
 
   return (
+    <>
+      <Stack.Screen options={{ headerShown: false }} />
     <View style={styles.container}>
       <Text style={styles.title}>Hai, Selamat Datang!</Text>
 
@@ -64,6 +66,7 @@ export default function LoginPage() {
         <Text style={styles.signupText}>Buat Akun Baru</Text>
       </TouchableOpacity>
     </View>
+    </>
   );
 }
 

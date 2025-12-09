@@ -1,0 +1,178 @@
+import { View, Text, FlatList, Image, TouchableOpacity, Pressable } from "react-native";
+import { router, Stack } from "expo-router";
+import useReportHistory from "./useReportHistory";
+import BottomNavBar from "../../../components/ui/bottomNavBar";
+import { Ionicons } from "@expo/vector-icons";
+import trashIcon from "../../../assets/images/trashIcon.png"
+import redTrashIcon from "../../../assets/images/redTrashIcon.png"
+import cancelIcon from "../../../assets/images/cancelUpdateIcon.png"
+import SuccessModal from "../../../components/ui/successModal";
+
+export default function ReportHistoryPage() {
+    const { data, loading, activeTab, onTabPress, setSelectedId, setShowConfirm, setShowSuccess, showConfirm, deleteReport, showSuccess, setIsDeleteMode, isDeleteMode } = useReportHistory();
+
+    const formatDate = (dateStr: string) => {
+        const d = new Date(dateStr);
+
+        const day = d.getDate().toString().padStart(2, "0");
+        const month = (d.getMonth() + 1).toString().padStart(2, "0");
+        const year = d.getFullYear();
+
+        const hour = d.getHours().toString().padStart(2, "0");
+        const minute = d.getMinutes().toString().padStart(2, "0");
+
+        return `${day}/${month}/${year} - ${hour}.${minute}`;
+    };
+
+
+    return (
+        <>
+            <Stack.Screen options={{ headerShown: false }} />
+            <View style={{ flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 }}>
+
+                <View
+                    style={{
+                        flexDirection: "row",
+                        alignItems: "center",
+                        justifyContent: "space-between",
+                        paddingHorizontal: 8,
+                        paddingTop: 60,
+                        paddingBottom: 20,
+                        borderBottomWidth: 1,
+                        borderBottomColor: "#FFF",
+                    }}
+                >
+                    <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")} style={{ width: 40 }}>
+                        <Ionicons name="arrow-back" size={24} color="#000" />
+                    </TouchableOpacity>
+
+                    <Text style={{ fontSize: 18, fontWeight: "700", color: "#000" }}>
+                        Riwayat Laporan
+                    </Text>
+
+
+                    <TouchableOpacity onPress={() => setIsDeleteMode(!isDeleteMode)} style={{ width: 40, alignItems: "flex-end" }}>
+                        {isDeleteMode ? (
+                            <Image source={cancelIcon} style={{ width: 72, height: 24 }} />
+                        ) : (
+                            <Image source={trashIcon} style={{ width: 24, height: 24 }} />
+                        )}
+                    </TouchableOpacity>
+
+                    {/* <View style={{ width: 40 }} /> */}
+                </View>
+                {loading ? (
+                    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+                        <Text style={{ color: "#999" }}>Memuat...</Text>
+                    </View>
+                ) : data.length === 0 ? (
+                    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
+                        <Text style={{ color: "#999" }}>Belum ada laporan</Text>
+                    </View>
+                ) : (
+                    <FlatList
+                        data={data}
+                        keyExtractor={(item) => item.id.toString()}
+                        contentContainerStyle={{ paddingBottom: 100 }}
+                        renderItem={({ item }) => (
+                            <View
+                                style={{
+                                    flexDirection: "row",
+                                    backgroundColor: "#fff",
+                                    borderRadius: 12,
+                                    padding: 12,
+                                    marginBottom: 10,
+                                    marginTop: 10,
+                                    borderWidth: 1,
+                                    borderColor: "#E3E7EC",
+                                }}
+                            >
+                                <Image source={{ uri: item.image_url }} style={{ width: 100, height: 100, borderRadius: 10 }} />
+
+                                <View style={{ flex: 1, marginLeft: 16, justifyContent: "center" }}>
+                                    {isDeleteMode && (
+                                        <TouchableOpacity
+                                            style={{
+                                                position: "absolute",
+                                                right: 8,
+                                                top: 8,
+                                                width: 24,
+                                                height: 24,
+                                                justifyContent: "center",
+                                                alignItems: "center",
+                                                zIndex: 10,
+                                            }}
+                                            onPress={() => {
+                                                setSelectedId(item.id);
+                                                setShowConfirm(true);
+                                            }}
+                                        >
+                                            <Image source={redTrashIcon} style={{ width: 24, height: 24 }} />
+                                        </TouchableOpacity>
+                                    )}
+
+
+                                    <Text style={{ fontSize: 20, color: "#000", fontWeight: 700, marginBottom: 2 }}>{item.judul}</Text>
+                                    <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.status}</Text>
+                                    <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{formatDate(item.created_at)}</Text>
+                                    {item.alamat ? (
+                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600 }}>{item.alamat}</Text>
+                                    ) : null}
+                                </View>
+                            </View>
+                        )}
+
+                    />
+
+                )}
+                {showConfirm && (
+                    <View style={{
+                        position: "absolute", top: 0, bottom: 0, left: 0, right: 0,
+                        backgroundColor: "rgba(0,0,0,0.4)",
+                        justifyContent: "center", alignItems: "center", paddingHorizontal: 24
+                    }}>
+                        <View style={{
+                            backgroundColor: "#fff",
+                            width: "100%", borderRadius: 16, padding: 20, alignItems: "center"
+                        }}>
+                            <Text style={{ fontSize: 18, fontWeight: "700", marginBottom: 10 }}>Hapus Laporan</Text>
+                            <Text style={{ fontSize: 14, color: "#444", textAlign: "center", marginBottom: 20 }}>
+                                Apakah kamu yakin untuk menghapus laporan?
+                            </Text>
+
+                            <View style={{ flexDirection: "row", gap: 10 }}>
+                                <TouchableOpacity
+                                    style={{ paddingVertical: 10, paddingHorizontal: 20, borderRadius: 10, borderWidth: 1, borderColor: "#1C64F2" }}
+                                    onPress={() => setShowConfirm(false)}
+                                >
+                                    <Text style={{ color: "#1C64F2", fontWeight: "600" }}>Cancel</Text>
+                                </TouchableOpacity>
+
+                                <TouchableOpacity
+                                    style={{ paddingVertical: 10, paddingHorizontal: 20, borderRadius: 10, backgroundColor: "#EF4444" }}
+                                    onPress={deleteReport}
+                                >
+                                    <Text style={{ color: "#fff", fontWeight: "600" }}>Delete</Text>
+                                </TouchableOpacity>
+                            </View>
+                        </View>
+                    </View>
+                )}
+                <SuccessModal
+                    visible={showSuccess}
+                    message={"Laporanmu berhasil\ndihapus!"}
+                    onClose={() => {
+                        setShowSuccess(false);
+                        setIsDeleteMode(false);
+                    }}
+
+                />
+
+
+
+
+            </View>
+            <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+        </>
+    );
+}

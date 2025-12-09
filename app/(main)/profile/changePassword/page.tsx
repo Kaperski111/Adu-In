@@ -2,8 +2,9 @@ import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useChangePassword } from "./useChangePassword";
+import { Stack } from "expo-router";
 
-export default function ChangePasswordPage(){
+export default function ChangePasswordPage() {
     const {
         control,
         loading,
@@ -13,56 +14,59 @@ export default function ChangePasswordPage(){
 
     if (loading) return <Text>Loading...</Text>;
 
-    return(
-        <View style={styles.container}>
+    return (
+        <>
+            <Stack.Screen options={{ headerShown: false }} />
+            <View style={styles.container}>
 
-            <TouchableOpacity onPress={backToProfile} style={styles.backButton}>
-                <Icon name="chevron-back" size={28} color="#000" />
-            </TouchableOpacity>
-
-            <Text style={styles.headerTitle}>Kata Sandi</Text>
-
-            <View style={styles.paddingBox}>
-                
-            </View>
-
-            <View style={styles.content}>
-
-                <Controller
-                    control={control}
-                    name="password"
-                    render={({ field }) => (
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Password baru"
-                            placeholderTextColor="#999"
-                            value={field.value}
-                            onChangeText={field.onChange}
-                        />
-                    )}
-                />
-
-                <Controller
-                    control={control}
-                    name="confirm"
-                    render={({ field }) => (
-                        <TextInput
-                            style={styles.input}
-                            placeholder="Konfirmasi password"
-                            placeholderTextColor="#999"
-                            value={field.value}
-                            onChangeText={field.onChange}
-                        />
-                    )}
-                />
-
-                <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
-                    <Text style={styles.updateText}>Perbarui</Text>
+                <TouchableOpacity onPress={backToProfile} style={styles.backButton}>
+                    <Icon name="chevron-back" size={28} color="#000" />
                 </TouchableOpacity>
 
-            </View>
+                <Text style={styles.headerTitle}>Kata Sandi</Text>
 
-        </View>
+                <View style={styles.paddingBox}>
+
+                </View>
+
+                <View style={styles.content}>
+
+                    <Controller
+                        control={control}
+                        name="password"
+                        render={({ field }) => (
+                            <TextInput
+                                style={styles.input}
+                                placeholder="Password baru"
+                                placeholderTextColor="#999"
+                                value={field.value}
+                                onChangeText={field.onChange}
+                            />
+                        )}
+                    />
+
+                    <Controller
+                        control={control}
+                        name="confirm"
+                        render={({ field }) => (
+                            <TextInput
+                                style={styles.input}
+                                placeholder="Konfirmasi password"
+                                placeholderTextColor="#999"
+                                value={field.value}
+                                onChangeText={field.onChange}
+                            />
+                        )}
+                    />
+
+                    <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
+                        <Text style={styles.updateText}>Perbarui</Text>
+                    </TouchableOpacity>
+
+                </View>
+
+            </View>
+        </>
     );
 }
 
@@ -71,7 +75,7 @@ const styles = StyleSheet.create({
         flex: 1,
         backgroundColor: "#F9F9F9",
         paddingTop: 20,
-        alignItems: "center", 
+        alignItems: "center",
     },
 
     backButton: {

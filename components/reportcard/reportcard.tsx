@@ -140,7 +140,7 @@ export function useAddReport() {
       Alert.alert("Berhasil", "Laporan berhasil dibuat!", [
         {
           text: "OK",
-          onPress: () => router.back(),
+          onPress: () => router.replace("/(main)/homepage/page"),
         },
       ]);
     } catch (error) {

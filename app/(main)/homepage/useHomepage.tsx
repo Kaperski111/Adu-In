@@ -1,15 +1,40 @@
+import { supabase } from "@/lib/supabase";
+import { Report } from "@/model/report/report-entity";
 import { MapService } from "@/services/MapService";
 import { useEffect, useState } from "react";
 
 export type TabType = "home" | "report" | "history" | "user";
 
+// Function untuk hitung jarak antara 2 koordinat (Haversine formula)
+function calculateDistance(
+  lat1: number,
+  lon1: number,
+  lat2: number,
+  lon2: number
+): number {
+  const R = 6371e3; // Radius bumi dalam meter
+  const φ1 = (lat1 * Math.PI) / 180;
+  const φ2 = (lat2 * Math.PI) / 180;
+  const Δφ = ((lat2 - lat1) * Math.PI) / 180;
+  const Δλ = ((lon2 - lon1) * Math.PI) / 180;
+
+  const a =
+    Math.sin(Δφ / 2) * Math.sin(Δφ / 2) +
+    Math.cos(φ1) * Math.cos(φ2) * Math.sin(Δλ / 2) * Math.sin(Δλ / 2);
+  const c = 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+
+  return R * c; // Jarak dalam meter
+}
+
 export function useMap() {
   const [activeTab, setActiveTab] = useState<TabType>("home");
   const [searchText, setSearchText] = useState("");
-
-  const [mapData, setMapData] = useState<any[]>([]); // placeholder
-
   const [location, setLocation] = useState<any>(null);
+  const [allReports, setAllReports] = useState<Report[]>([]);
+  const [filteredReports, setFilteredReports] = useState<Report[]>([]);
+  const [selectedReport, setSelectedReport] = useState<Report | null>(null);
+  const [radiusFilter, setRadiusFilter] = useState<number>(1000); // Default 1km (sesuai button pertama)
+  const [loading, setLoading] = useState<boolean>(true);
   const mapService = new MapService();
 
   //tab function (tab changing)
@@ -25,14 +50,98 @@ export function useMap() {
   //biar reset terus ke tab home
   const resetActiveTab = () => setActiveTab("home");
 
+  // Fetch semua reports dari Supabase
+  const fetchReports = async () => {
+    try {
+      const { data, error } = await supabase
+        .from("reports")
+        .select("id, nama_pelapor, judul, latitude, longitude, alamat, deskripsi, image_url, status, tanggal")
+        .order("tanggal", { ascending: false });
+
+      if (error) {
+        console.error("Error fetching reports:", error);
+        return;
+      }
+
+      console.log(`Fetched ${data?.length || 0} reports from database`);
+
+      // Transform data dari Supabase ke format Report
+      const reports: Report[] = (data || [])
+        .filter((report: any) => {
+          // Filter out reports dengan latitude/longitude null atau invalid
+          return (
+            report.latitude != null &&
+            report.longitude != null &&
+            !isNaN(report.latitude) &&
+            !isNaN(report.longitude)
+          );
+        })
+        .map((report: any) => ({
+          id: report.id,
+          namaPelapor: report.nama_pelapor,
+          judul: report.judul,
+          location: {
+            latitude: report.latitude,
+            longitude: report.longitude,
+          },
+          alamat: report.alamat || "",
+          tanggal: report.tanggal,
+          deskripsi: report.deskripsi,
+          imageUrl: report.image_url,
+          status: report.status,
+        }));
+
+      console.log(`Valid reports: ${reports.length} (filtered from ${data?.length || 0} total)`);
+      setAllReports(reports);
+    } catch (error) {
+      console.error("Error fetching reports:", error);
+    }
+  };
+
+  // Filter reports berdasarkan radius dari user location
+  useEffect(() => {
+    if (!location) {
+      setFilteredReports([]);
+      return;
+    }
+
+    if (allReports.length === 0) {
+      setFilteredReports([]);
+      return;
+    }
+
+    const filtered = allReports.filter((report) => {
+      const distance = calculateDistance(
+        location.latitude,
+        location.longitude,
+        report.location.latitude,
+        report.location.longitude
+      );
+      const isWithinRadius = distance <= radiusFilter;
+      if (isWithinRadius) {
+        console.log(`Report "${report.judul}" is ${Math.round(distance)}m away (within ${radiusFilter}m)`);
+      }
+      return isWithinRadius;
+    });
+
+    console.log(`📍 Location: ${location.latitude}, ${location.longitude}`);
+    console.log(`🔍 Filtered ${filtered.length} reports from ${allReports.length} total (radius: ${radiusFilter}m)`);
+    setFilteredReports(filtered);
+  }, [location, allReports, radiusFilter]);
+
+  // Load location dan reports saat component mount
   useEffect(() => {
     (async () => {
       try {
+        setLoading(true);
         await mapService.requestPermission();
         const loc = await mapService.getCurrentLocation();
         setLocation(loc.coords);
+        await fetchReports();
       } catch (error) {
         console.error("Location error:", error);
+      } finally {
+        setLoading(false);
       }
     })();
   }, []);
@@ -42,8 +151,14 @@ export function useMap() {
     onTabPress,
     searchText,
     onSearchChange,
-    mapData,
     resetActiveTab,
-    location
+    location,
+    filteredReports,
+    selectedReport,
+    setSelectedReport,
+    radiusFilter,
+    setRadiusFilter,
+    loading,
+    fetchReports, // Export function untuk refresh data
   };
 }

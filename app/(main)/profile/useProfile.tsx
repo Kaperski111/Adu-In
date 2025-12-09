@@ -4,22 +4,34 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
-export function useProfile() { 
-    const router = useRouter(); 
-    const { 
-        control, 
-        setValue 
+export type TabType = "home" | "report" | "history" | "user";
+
+export function useProfile() {
+
+    const [activeTab, setActiveTab] = useState<TabType>("user");
+
+    //tab function (tab changing)
+    const onTabPress = (tab: TabType) => {
+        setActiveTab(tab);
+    };
+
+    const router = useRouter();
+    const {
+        control,
+        setValue
     } = useForm(
-        { defaultValues: { 
-            username: "",
-            email: "", 
-            profilePicture: "", }, 
+        {
+            defaultValues: {
+                username: "",
+                email: "",
+                profilePicture: "",
+            },
         }
-    ); 
-    
-    const [loading, setLoading] = useState(true); 
-    const loadUser = async () => { 
-        try { 
+    );
+
+    const [loading, setLoading] = useState(true);
+    const loadUser = async () => {
+        try {
             const storedUser = await AsyncStorage.getItem("currentUser");
             if (!storedUser) {
                 console.log("No stored user found");
@@ -43,26 +55,28 @@ export function useProfile() {
             setValue("email", data?.email || "");
             setValue("profilePicture", data?.picture || "");
 
-        } catch (error) { 
-            console.error("Failed to load user profile:", error); 
-        } finally { 
-            setLoading(false); 
-        } 
-    }; 
-    
-    const goToEdit = () => router.push("/(main)/profile/edit/page"); 
+        } catch (error) {
+            console.error("Failed to load user profile:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
+
+    const goToEdit = () => router.push("/(main)/profile/edit/page");
     const goToChangePassword = () => router.push("/(main)/profile/changePassword/page");
     const backToMain = () => router.push("/(main)/homepage/page");
 
-    useEffect(() => { 
-        loadUser(); 
-    }, []); 
-    
-    return { 
-        control, 
-        loading, 
+    useEffect(() => {
+        loadUser();
+    }, []);
+
+    return {
+        control,
+        loading,
         goToEdit,
-        goToChangePassword, 
-        backToMain 
-    }; 
+        goToChangePassword,
+        backToMain,
+        activeTab,
+        onTabPress
+    };
 }

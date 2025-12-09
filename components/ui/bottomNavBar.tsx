@@ -62,7 +62,7 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
           onPress={() => {
             if (activeTab !== "user") {
               onTabPress("user");
-              router.push("/(auth)/(login)/page");
+              router.push("/(main)/profile/page");
             }
           }}
         >

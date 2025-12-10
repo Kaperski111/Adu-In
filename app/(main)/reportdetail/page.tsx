@@ -104,14 +104,14 @@ export default function ReportDetail() {
                     <TextInput
                         style={[styles.input, isEditing && { backgroundColor: "#fff" }]}
                         value={form.namaPelapor}
-                        editable={isEditing}
-                        onChangeText={(t) => setForm({ ...form, namaPelapor: t })}
+                        editable={false}
+                    // onChangeText={(t) => setForm({ ...form, namaPelapor: t })}
                     />
 
                     {/* Alamat */}
-                    <Text style={styles.label}>Alamat Kejadian</Text>
+                    <Text style={styles.label}>Lokasi Kejadian</Text>
                     <TextInput
-                        style={[styles.alamat, { backgroundColor: "#e0e0e0" }]}
+                        style={[styles.alamat, isEditing && { backgroundColor: "#fff" }]}
                         editable={false}
                         multiline
                         value={laporan.alamat}
@@ -120,7 +120,7 @@ export default function ReportDetail() {
                     {/* Dibuat Pada */}
                     <Text style={styles.label}>Dibuat Pada</Text>
                     <TextInput
-                        style={[styles.input, { backgroundColor: "#e0e0e0" }]}
+                        style={[styles.input, isEditing && { backgroundColor: "#fff" }]}
                         editable={false}
                         value={formatDateTime(laporan.tanggal)}
                     />
@@ -147,8 +147,8 @@ export default function ReportDetail() {
                         style={[styles.description, isEditing && { backgroundColor: "#fff" }]}
                         multiline
                         value={form.deskripsi}
-                        editable={isEditing}
-                        onChangeText={(t) => setForm({ ...form, deskripsi: t })}
+                        editable={false}
+                    // onChangeText={(t) => setForm({ ...form, deskripsi: t })}
                     />
 
                     {/* Tombol Simpan */}
@@ -240,7 +240,7 @@ const styles = StyleSheet.create({
         borderColor: "#d1d5db",
     },
     alamat: {
-        backgroundColor: "#e0e0e077",
+        backgroundColor: "#e0e0e0",
         borderRadius: 12,
         padding: 15,
         marginBottom: 15,

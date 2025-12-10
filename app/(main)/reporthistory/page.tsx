@@ -84,7 +84,17 @@ export default function ReportHistoryPage() {
                         keyExtractor={(item) => item.id.toString()}
                         contentContainerStyle={{ paddingBottom: 100 }}
                         renderItem={({ item }) => (
-                            <View
+                            <TouchableOpacity
+                                onPress={() => {
+                                    if (!isDeleteMode) {
+                                        router.push({
+                                            pathname: "/(main)/reportdetail/page",
+                                            params: { id: item.id }
+                                        });
+
+                                    }
+                                }}
+                                activeOpacity={0.7}
                                 style={{
                                     flexDirection: "row",
                                     backgroundColor: "#fff",
@@ -96,6 +106,7 @@ export default function ReportHistoryPage() {
                                     borderColor: "#E3E7EC",
                                 }}
                             >
+
                                 <Image source={{ uri: item.image_url }} style={{ width: 100, height: 100, borderRadius: 10 }} />
 
                                 <View style={{ flex: 1, marginLeft: 16, justifyContent: "center" }}>
@@ -128,7 +139,7 @@ export default function ReportHistoryPage() {
                                         <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600 }}>{item.alamat}</Text>
                                     ) : null}
                                 </View>
-                            </View>
+                            </TouchableOpacity>
                         )}
 
                     />

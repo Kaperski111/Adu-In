@@ -1,5 +1,5 @@
 import { Ionicons } from "@expo/vector-icons";
-import { Stack, useFocusEffect } from "expo-router";
+import { router, Stack, useFocusEffect } from "expo-router";
 import React, { useCallback, useRef } from "react";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import MapView, { Circle, Marker } from "react-native-maps";
@@ -71,11 +71,11 @@ export default function HomePage() {
           initialRegion={
             location
               ? {
-                  latitude: location.latitude,
-                  longitude: location.longitude,
-                  latitudeDelta: 0.01,
-                  longitudeDelta: 0.01,
-                }
+                latitude: location.latitude,
+                longitude: location.longitude,
+                latitudeDelta: 0.01,
+                longitudeDelta: 0.01,
+              }
               : undefined
           }
           showsUserLocation={true}
@@ -152,21 +152,34 @@ export default function HomePage() {
 
         {/* ReportCard Overlay saat tap marker */}
         {selectedReport && (
-          <View style={styles.cardOverlay}>
-            <ReportCard
-              id={selectedReport.id}
-              namaPelapor={selectedReport.namaPelapor}
-              judul={selectedReport.judul}
-              location={selectedReport.location}
-              alamat={selectedReport.alamat}
-              tanggal={selectedReport.tanggal}
-              deskripsi={selectedReport.deskripsi}
-              imageUrl={selectedReport.imageUrl}
-              status={selectedReport.status}
+          <>
+            <TouchableOpacity
+              style={StyleSheet.absoluteFillObject}
+              activeOpacity={1}
               onPress={() => setSelectedReport(null)}
             />
-          </View>
+            <View style={styles.cardOverlay}>
+              <ReportCard
+                id={selectedReport.id}
+                namaPelapor={selectedReport.namaPelapor}
+                judul={selectedReport.judul}
+                location={selectedReport.location}
+                alamat={selectedReport.alamat}
+                tanggal={selectedReport.tanggal}
+                deskripsi={selectedReport.deskripsi}
+                imageUrl={selectedReport.imageUrl}
+                status={selectedReport.status}
+                onPress={() => {
+                  router.push({
+                    pathname: "/(main)/reportdetail/page",
+                    params: { id: selectedReport.id }
+                  });
+                }}
+              />
+            </View>
+          </>
         )}
+
 
         {/* bottom nav bar */}
         <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
@@ -197,7 +210,7 @@ const styles = StyleSheet.create({
   },
   filterContainer: {
     position: "absolute",
-    top: 90,
+    top: 95,
     alignSelf: "center",
     flexDirection: "row",
     gap: 8,
@@ -226,7 +239,7 @@ const styles = StyleSheet.create({
   },
   cardOverlay: {
     position: "absolute",
-    bottom: 80,
+    bottom: 100,
     left: 0,
     right: 0,
     paddingHorizontal: 16,

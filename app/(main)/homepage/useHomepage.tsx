@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { Report } from "@/model/report/report-entity";
 import { MapService } from "@/services/MapService";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 
 export type TabType = "home" | "report" | "history" | "user";
 
@@ -28,14 +28,14 @@ function calculateDistance(
 
 export function useMap() {
   const [activeTab, setActiveTab] = useState<TabType>("home");
-  const [searchText, setSearchText] = useState("");
-  const [location, setLocation] = useState<any>(null);
+  // const [searchText, setSearchText] = useState("");
+  // const [location, setLocation] = useState<any>(null);
   const [allReports, setAllReports] = useState<Report[]>([]);
   const [filteredReports, setFilteredReports] = useState<Report[]>([]);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
   const [radiusFilter, setRadiusFilter] = useState<number>(1000); // Default 1km (sesuai button pertama)
   const [loading, setLoading] = useState<boolean>(true);
-  const mapService = new MapService();
+  // const mapService = new MapService();
 
   //tab function (tab changing)
   const onTabPress = (tab: TabType) => {
@@ -45,7 +45,8 @@ export function useMap() {
   const [mapData, setMapData] = useState<any[]>([]); // placeholder
   const [searchText, setSearchText] = useState("");
   const [location, setLocation] = useState<any>(null);
-  const mapService = new MapService();
+  const mapService = useRef(new MapService()).current;
+
 
   //update search
   const onSearchChange = (text: string) => {
@@ -70,17 +71,14 @@ export function useMap() {
 
       console.log(`Fetched ${data?.length || 0} reports from database`);
 
-      // Transform data dari Supabase ke format Report
+      // Transform data
       const reports: Report[] = (data || [])
-        .filter((report: any) => {
-          // Filter out reports dengan latitude/longitude null atau invalid
-          return (
-            report.latitude != null &&
-            report.longitude != null &&
-            !isNaN(report.latitude) &&
-            !isNaN(report.longitude)
-          );
-        })
+        .filter((report: any) =>
+          report.latitude != null &&
+          report.longitude != null &&
+          !isNaN(report.latitude) &&
+          !isNaN(report.longitude)
+        )
         .map((report: any) => ({
           id: report.id,
           namaPelapor: report.nama_pelapor,
@@ -97,21 +95,28 @@ export function useMap() {
         }));
 
       console.log(`Valid reports: ${reports.length} (filtered from ${data?.length || 0} total)`);
+
+      // 🛑 Stop looping: hanya update jika ada perubahan
+      const same =
+        reports.length === allReports.length &&
+        reports.every((r, i) => allReports[i]?.id === r.id);
+
+      if (same) {
+        console.log("⚠️ Reports unchanged, skip update");
+        return;
+      }
+
       setAllReports(reports);
     } catch (error) {
       console.error("Error fetching reports:", error);
     }
   };
 
+
   // Filter reports berdasarkan radius dari user location
   useEffect(() => {
-    if (!location) {
-      setFilteredReports([]);
-      return;
-    }
-
-    if (allReports.length === 0) {
-      setFilteredReports([]);
+    if (!location || allReports.length === 0) {
+      if (filteredReports.length !== 0) setFilteredReports([]);
       return;
     }
 
@@ -122,17 +127,20 @@ export function useMap() {
         report.location.latitude,
         report.location.longitude
       );
-      const isWithinRadius = distance <= radiusFilter;
-      if (isWithinRadius) {
-        console.log(`Report "${report.judul}" is ${Math.round(distance)}m away (within ${radiusFilter}m)`);
-      }
-      return isWithinRadius;
+      return distance <= radiusFilter;
     });
 
-    console.log(`📍 Location: ${location.latitude}, ${location.longitude}`);
-    console.log(`🔍 Filtered ${filtered.length} reports from ${allReports.length} total (radius: ${radiusFilter}m)`);
-    setFilteredReports(filtered);
+    const isSame =
+      filtered.length === filteredReports.length &&
+      filtered.every(r => filteredReports.some(fr => fr.id === r.id));
+
+
+    if (!isSame) {
+      console.log(`🔍 Filtered ${filtered.length} reports from ${allReports.length} total (radius: ${radiusFilter}m)`);
+      setFilteredReports(filtered);
+    }
   }, [location, allReports, radiusFilter]);
+
 
   // Load location dan reports saat component mount
   useEffect(() => {

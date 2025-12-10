@@ -35,6 +35,7 @@ export interface UpdateReportInput {
   judul?: string;
   deskripsi?: string;
   status?: LaporanStatus;
+  imageUrl?: string;
   // id, tanggal, location biasanya tidak bisa diubah setelah dibuat
 }
 

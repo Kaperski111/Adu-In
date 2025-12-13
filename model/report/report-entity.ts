@@ -38,5 +38,29 @@ export interface UpdateReportInput {
   imageUrl?: string;
   // id, tanggal, location biasanya tidak bisa diubah setelah dibuat
 }
+export interface AccUpdateReportInput {
+  namaPelapor?: string;
+  judul?: string;
+  deskripsi?: string;
+  statusLama?: LaporanStatus;
+  statusBaru?: LaporanStatus;
+  imageUrlLama?: string;
+  imageUrlBaru?: string;
+  // id, tanggal, location biasanya tidak bisa diubah setelah dibuat
+}
+
+export interface AccUpdateReport{
+  id: string; // Auto-generated (UUID atau database ID)
+  namaPelapor: string;
+  judul: string;
+  location: Location; // Koordinat GPS: { latitude: number, longitude: number }
+  alamat: string; // Alamat hasil reverse geocode dari location (contoh: "Jalan Kalimantan Blok B No 133")
+  tanggal: string; // Auto-generated (ISO string atau formatted date)
+  deskripsi: string;
+  imageUrlLama: string;
+  imageUrlBaru: string;
+  statusLama: LaporanStatus;
+  statusBaru: LaporanStatus;
+}
 
 export type LaporanStatus = "PENDING" | "ON PROGRESS" | "DONE";

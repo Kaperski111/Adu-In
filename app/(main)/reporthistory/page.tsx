@@ -1,18 +1,30 @@
-import { View, Text, FlatList, Image, TouchableOpacity, Pressable } from "react-native";
-import { router, Stack, useFocusEffect } from "expo-router";
-import useReportHistory from "./useReportHistory";
-import BottomNavBar from "../../../components/ui/bottomNavBar";
 import { Ionicons } from "@expo/vector-icons";
-import trashIcon from "../../../assets/images/trashIcon.png"
-import redTrashIcon from "../../../assets/images/redTrashIcon.png"
-import cancelIcon from "../../../assets/images/cancelUpdateIcon.png"
-import SuccessModal from "../../../components/ui/successModal";
+import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
+import { FlatList, Image, Text, TouchableOpacity, View } from "react-native";
+import cancelIcon from "../../../assets/images/cancelUpdateIcon.png";
+import redTrashIcon from "../../../assets/images/redTrashIcon.png";
+import trashIcon from "../../../assets/images/trashIcon.png";
+import BottomNavBar from "../../../components/ui/bottomNavBar";
+import SuccessModal from "../../../components/ui/successModal";
+import useReportHistory from "./useReportHistory";
 
 
 
 export default function ReportHistoryPage() {
-    const { data, loading, activeTab, onTabPress, setSelectedId, setShowConfirm, setShowSuccess, showConfirm, deleteReport, showSuccess, setIsDeleteMode, isDeleteMode } = useReportHistory();
+    const { 
+        data, 
+        loading, 
+        activeTab, 
+        onTabPress, 
+        setSelectedId, 
+        setShowConfirm, 
+        setShowSuccess, 
+        showConfirm, 
+        deleteReport, 
+        showSuccess, 
+        setIsDeleteMode, 
+        isDeleteMode } = useReportHistory();
 
     useFocusEffect(
         useCallback(() => {

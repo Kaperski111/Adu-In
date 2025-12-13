@@ -1,8 +1,9 @@
 import { supabase } from "@/lib/supabase";
-import { useEffect, useState } from "react";
-import { useLocalSearchParams } from "expo-router";
-import { Report, UpdateReportInput, LaporanStatus } from "@/model/report/report-entity";
+import { LaporanStatus, Report, UpdateReportInput } from "@/model/report/report-entity";
+import * as FileSystem from "expo-file-system/legacy";
 import * as ImagePicker from "expo-image-picker";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 
 export default function useReportDetail() {
     const { id } = useLocalSearchParams();
@@ -64,7 +65,7 @@ export default function useReportDetail() {
             const filename = `report_${id}_${Date.now()}.jpg`;
 
             const { error } = await supabase.storage
-                .from("report-images")
+                .from("reports")
                 .upload(filename, blob, {
                     contentType: "image/jpeg",
                     upsert: true
@@ -76,12 +77,47 @@ export default function useReportDetail() {
             }
 
             const { data } = supabase.storage
-                .from("report-images")
+                .from("reports")
                 .getPublicUrl(filename);
 
             return data?.publicUrl ?? null;
 
         } catch (err) {
+            alert("Upload error: " + err);
+            return null;
+        }
+    }
+
+    async function uploadImageRevision(uri: string, id: string) {
+        try {
+            // Baca gambar sebagai base64
+            const base64 =await FileSystem.readAsStringAsync(uri, {
+                encoding: "base64",
+            });
+
+            const filename = `report_${id}_${Date.now()}.jpg`;
+
+            // Upload ke Supabase
+            const { error } = await supabase.storage
+                .from("reports")
+                .upload(filename, Buffer.from(base64, "base64"), {
+                    contentType: "image/jpeg",
+                    upsert: true
+                });
+
+            if (error) {
+                alert("Upload error pas ngestore: " + error.message);
+                return null;
+            }
+
+            const { data } = supabase.storage
+                .from("reports")
+                .getPublicUrl(filename);
+
+            return data?.publicUrl ?? null;
+
+        } catch (err) {
+            console.error("Upload error:", err);
             alert("Upload error: " + err);
             return null;
         }
@@ -122,27 +158,44 @@ export default function useReportDetail() {
     const updateReport = async () => {
         if (!laporan) return;
 
-        const payload: any = {
-            nama_pelapor: form.namaPelapor,
-            judul: form.judul,
-            deskripsi: form.deskripsi,
-            status: form.status,
-        };
+        if (form.status === laporan.status && form.imageUrl === laporan.imageUrl) {
+            alert("Tidak ada perubahan untuk di-update");
+            return;
+        }
+        
+        let newImageUrl = laporan.imageUrl;
 
-        if (form.imageUrl !== laporan.imageUrl) {
-            payload.image_url = form.imageUrl;
+        const isNewImage = form.imageUrl && form.imageUrl !== laporan.imageUrl;
+
+        if (isNewImage) {
+            const uploadedUrl = await uploadImageRevision(form.imageUrl!, laporan.id);
+
+            if (!uploadedUrl) {
+                alert("Gagal upload gambar baru");
+                return;
+            }
+
+            newImageUrl = uploadedUrl;
         }
 
+        const payload = {
+            report_id: laporan.id,
+            old_image_url: laporan.imageUrl,
+            new_image_url: form.imageUrl,
+            old_status: laporan.status,
+            new_status: form.status,
+        };
+
         const { error } = await supabase
-            .from("reports")
-            .update(payload)
-            .eq("id", id);
+            .from("reports_controller")
+            .insert(payload);
 
         if (error) {
-            console.error("Error updating:", error);
+            console.error("Error inserting to buffer:", error);
             return;
         }
 
+        alert("Perubahan berhasil disimpan di buffer, menunggu approval.");
         setIsEditing(false);
         fetchReport();
     };

@@ -63,14 +63,14 @@ export default function ReportDetail() {
                     <View>
                         {/* Gambar Lama */}
                         <View>
+                            <Text style={styles.label}>Gambar Lama</Text>
                             <Image source={{ uri: laporan.imageUrlLama }} style={styles.bgImage} />
-                            <Text>Gambar Lama</Text>
                         </View>
 
                         {/* Gambar Baru */}
                         <View>
+                            <Text style={styles.label}>Gambar Baru</Text>
                             <Image source={{ uri: laporan.imageUrlBaru }} style={styles.bgImage} />
-                            <Text>Gambar Baru</Text>
                         </View>
                     </View>
 
@@ -89,6 +89,7 @@ export default function ReportDetail() {
                         <Picker
                             enabled={false}
                             selectedValue={form.statusLama}
+                            style={{ backgroundColor: "#e0e0e0" }}
                         >
                             <Picker.Item label="Pending" value="PENDING" />
                             <Picker.Item label="On Progress" value="ON PROGRESS" />
@@ -104,6 +105,7 @@ export default function ReportDetail() {
                         <Picker
                             enabled={false}
                             selectedValue={form.statusBaru}
+                            style={{ backgroundColor: "#e0e0e0" }}
                         >
                             <Picker.Item label="Pending" value="PENDING" />
                             <Picker.Item label="On Progress" value="ON PROGRESS" />

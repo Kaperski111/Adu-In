@@ -94,7 +94,7 @@ export default function useReportDetail() {
         const { error: updateControllerError } = await supabase
             .from("reports_controller")
             .update({ status: 1 })
-            .eq("id", controller.id);
+            .eq("report_id", controller.id);
 
         if (updateControllerError) {
             console.error("Failed to update reports_controller:", updateControllerError);

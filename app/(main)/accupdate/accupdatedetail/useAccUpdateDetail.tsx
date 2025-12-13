@@ -1,0 +1,158 @@
+import { supabase } from "@/lib/supabase";
+import { AccUpdateReport, AccUpdateReportInput, LaporanStatus } from "@/model/report/report-entity";
+import { router, useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
+
+export default function useReportDetail() {
+    const { id } = useLocalSearchParams();
+    const [laporan, setLaporan] = useState<AccUpdateReport | null>(null);
+    const [loading, setLoading] = useState<boolean>(true);
+    const [form, setForm] = useState<AccUpdateReportInput>({
+        namaPelapor: "",
+        judul: "",
+        deskripsi: "",
+        statusLama: "PENDING",
+        statusBaru: "PENDING",
+        imageUrlLama: "",
+        imageUrlBaru: "",
+    });
+
+    const fetchReport = async () => {
+        console.log("fetchReport id:", id);
+        if (!id) return;
+
+        const { data: controller, error: errorController } = await supabase
+            .from("reports_controller")
+            .select("*")
+            .eq("report_id", id)
+            .maybeSingle();
+
+        const { data: report, error: errorReports } = await supabase
+            .from("reports")
+            .select("*")
+            .eq("id", id)
+            .maybeSingle();
+
+        if (errorReports) {
+            console.error("Error fetching report:", errorReports);
+            setLoading(false);
+            return;
+        }
+
+
+        console.log("cek isi reports: ", report);
+
+        const mapped: AccUpdateReport = {
+            id: report.id,
+            namaPelapor: report.nama_pelapor,
+            judul: report.judul,
+            location: { latitude: report.latitude, longitude: report.longitude},
+            alamat: report.alamat,
+            tanggal: report.tanggal,
+            deskripsi: report.deskripsi,
+            imageUrlLama: controller.old_image_url,
+            imageUrlBaru: controller.new_image_url,
+            statusLama: controller.status as LaporanStatus,
+            statusBaru: controller.new_status as LaporanStatus,
+        };
+
+        setLaporan(mapped);
+        setForm({
+            namaPelapor: report.nama_pelapor,
+            judul: report.judul,
+            deskripsi: report.deskripsi,
+            statusLama: controller.old_status,
+            statusBaru: controller.new_status,
+            imageUrlLama: controller.old_image_url,
+            imageUrlBaru: controller.new_image_url,
+        });
+        setLoading(false);
+    };
+
+    const acceptReport = async () => {
+        if (!id) return;
+
+        setLoading(true);
+
+        const { data: controller, error: controllerError } = await supabase
+            .from("reports_controller")
+            .select(`
+                id,
+                report_id,
+                new_status,
+                new_image_url
+            `)
+            .eq("report_id", id)
+            .single();
+
+        if (controllerError || !controller) {
+            console.error("Failed to fetch reports_controller:", controllerError);
+            setLoading(false);
+            return;
+        }
+
+        const { error: updateControllerError } = await supabase
+            .from("reports_controller")
+            .update({ status: 1 })
+            .eq("id", controller.id);
+
+        if (updateControllerError) {
+            console.error("Failed to update reports_controller:", updateControllerError);
+            setLoading(false);
+            return;
+        }
+
+        const { error: updateReportError } = await supabase
+            .from("reports")
+            .update({
+                status: controller.new_status,
+                image_url: controller.new_image_url,
+            })
+            .eq("id", controller.report_id);
+
+        if (updateReportError) {
+            console.error("Failed to update report:", updateReportError);
+            setLoading(false);
+            return;
+        }
+
+        setLoading(false);
+        alert("Update Laporan Telah Disetujui");
+        router.back();
+    };
+
+    const rejectReport = async () => {
+        if (!id) return;
+
+        setLoading(true);
+
+        const { error } = await supabase
+            .from("reports_controller")
+            .update({ status: 2 })
+            .eq("report_id", id);
+
+        if (error) {
+            console.error("Failed to reject report:", error);
+            setLoading(false);
+            return;
+        }
+
+        setLoading(false);
+
+        alert("Update Laporan Telah Ditolak");
+        router.back();
+    }
+
+    useEffect(() => {
+        fetchReport();
+    }, []);
+
+    return {
+        laporan,
+        loading,
+        form,
+        setForm,
+        acceptReport,
+        rejectReport
+    };
+}

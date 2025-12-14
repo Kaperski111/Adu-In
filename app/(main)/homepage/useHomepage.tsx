@@ -1,9 +1,10 @@
 import { supabase } from "@/lib/supabase";
 import { Report } from "@/model/report/report-entity";
 import { MapService } from "@/services/MapService";
+import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useEffect, useRef, useState } from "react";
 
-export type TabType = "home" | "report" | "history" | "user";
+export type TabType = "home" | "report" | "history" | "user" | "update";
 
 // Function untuk hitung jarak antara 2 koordinat (Haversine formula)
 function calculateDistance(
@@ -47,7 +48,39 @@ export function useMap() {
   const [location, setLocation] = useState<any>(null);
   const mapService = useRef(new MapService()).current;
 
+  const [isAdmin, setIsAdmin] = useState(false);
 
+   const checkIsAdmin = async () => {
+        try {
+            const storedUser = await AsyncStorage.getItem("currentUser");
+
+            if (!storedUser) {
+                
+                setIsAdmin(false);
+                return;
+            }
+
+            const user = JSON.parse(storedUser);
+
+            const { data, error } = await supabase
+                .from("users")
+                .select("access_rank")
+                .eq("id", user.id)
+                .single();
+
+            if (error) {
+            console.log(error);
+            setIsAdmin(false);
+            return;
+            }
+
+            setIsAdmin(data.access_rank === 1);
+        } catch (error) {
+            console.log("Check admin error:", error);
+            setIsAdmin(false);
+        }
+    }
+    
   //update search
   const onSearchChange = (text: string) => {
     setSearchText(text);
@@ -159,6 +192,10 @@ export function useMap() {
     })();
   }, []);
 
+  useEffect(() => {
+    checkIsAdmin();
+  })
+
   return {
     activeTab,
     onTabPress,
@@ -173,5 +210,6 @@ export function useMap() {
     setRadiusFilter,
     loading,
     fetchReports, // Export function untuk refresh data
+    isAdmin
   };
 }

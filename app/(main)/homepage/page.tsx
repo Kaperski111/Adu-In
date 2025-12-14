@@ -5,6 +5,7 @@ import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-nativ
 import MapView, { Circle, Marker } from "react-native-maps";
 import ReportCard from "../../../app/(cards)/reportcard/reportcard";
 import BottomNavBar from "../../../components/ui/bottomNavBar";
+import BottomNavBarAdmin from "../../../components/ui/bottomNavBarAdmin";
 import { useMap } from "./useHomepage";
 
 export default function HomePage() {
@@ -22,6 +23,7 @@ export default function HomePage() {
     setRadiusFilter,
     loading,
     fetchReports,
+    isAdmin
   } = useMap();
 
   const mapRef = useRef<MapView>(null);
@@ -182,7 +184,9 @@ export default function HomePage() {
 
 
         {/* bottom nav bar */}
-        <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+        {isAdmin ? (
+        <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
+        : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
       </View>
     </>
   );

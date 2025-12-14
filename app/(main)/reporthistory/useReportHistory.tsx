@@ -1,7 +1,8 @@
-import { useEffect, useState } from "react";
 import { supabase } from "@/lib/supabase";
+import AsyncStorage from "@react-native-async-storage/async-storage";
+import { useEffect, useState } from "react";
 
-export type TabType = "home" | "report" | "history" | "user";
+export type TabType = "home" | "report" | "history" | "user" | "update";
 
 export default function useReportHistory() {
     const [activeTab, setActiveTab] = useState<TabType>("history");
@@ -12,6 +13,32 @@ export default function useReportHistory() {
     const [showSuccess, setShowSuccess] = useState(false);
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [isDeleteMode, setIsDeleteMode] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
+
+  const checkIsAdmin = async () => {
+    try {
+      const storedUser = await AsyncStorage.getItem("currentUser");
+
+      if (!storedUser) {
+        setIsAdmin(false);
+        return;
+      }
+
+      const user = JSON.parse(storedUser);
+
+      const accessRank =
+        user?.user_metadata?.access_rank; // sesuaikan kalau beda
+
+      if (accessRank === 1) {
+        setIsAdmin(true);
+      } else {
+        setIsAdmin(false);
+      }
+    } catch (error) {
+      console.log("Check admin error:", error);
+      setIsAdmin(false);
+    }
+  }
 
 
     const onTabPress = (tab: TabType) => setActiveTab(tab);
@@ -51,6 +78,9 @@ export default function useReportHistory() {
         };
     }, []);
 
+    useEffect(() => {
+        checkIsAdmin();
+    })
 
     return {
         data,
@@ -64,6 +94,7 @@ export default function useReportHistory() {
         setSelectedId,
         deleteReport,
         isDeleteMode,
-        setIsDeleteMode
+        setIsDeleteMode,
+        isAdmin
     };
 }

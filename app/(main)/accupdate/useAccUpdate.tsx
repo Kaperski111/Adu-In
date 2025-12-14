@@ -1,7 +1,7 @@
 import { supabase } from "@/lib/supabase";
 import { useEffect, useState } from "react";
 
-export type TabType = "home" | "report" | "history" | "user";
+export type TabType = "home" | "report" | "history" | "user" | "update";
 
 export default function useAccUpdate() {
     const [activeTab, setActiveTab] = useState<TabType>("history");

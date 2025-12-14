@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
-export type TabType = "home" | "report" | "history" | "user";
+export type TabType = "home" | "report" | "history" | "user" | "update";
 
 export function useProfile() {
 
@@ -28,6 +28,39 @@ export function useProfile() {
             },
         }
     );
+
+      const [isAdmin, setIsAdmin] = useState(false);
+
+    const checkIsAdmin = async () => {
+        try {
+            const storedUser = await AsyncStorage.getItem("currentUser");
+
+            if (!storedUser) {
+                
+                setIsAdmin(false);
+                return;
+            }
+
+            const user = JSON.parse(storedUser);
+
+            const { data, error } = await supabase
+                .from("users")
+                .select("access_rank")
+                .eq("id", user.id)
+                .single();
+
+            if (error) {
+            console.log(error);
+            setIsAdmin(false);
+            return;
+            }
+
+            setIsAdmin(data.access_rank === 1);
+        } catch (error) {
+            console.log("Check admin error:", error);
+            setIsAdmin(false);
+        }
+    }
 
     const [loading, setLoading] = useState(true);
     const loadUser = async () => {
@@ -67,8 +100,12 @@ export function useProfile() {
     const backToMain = () => router.push("/(main)/homepage/page");
 
     useEffect(() => {
+        checkIsAdmin();
         loadUser();
     }, []);
+
+    useEffect(() => {
+    });
 
     return {
         control,
@@ -77,6 +114,7 @@ export function useProfile() {
         goToChangePassword,
         backToMain,
         activeTab,
-        onTabPress
+        onTabPress,
+        isAdmin
     };
 }

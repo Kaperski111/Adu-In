@@ -2,7 +2,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { FlatList, Image, Text, TouchableOpacity, View } from "react-native";
-import BottomNavBar from "../../../components/ui/bottomNavBar";
+import BottomNavBarAdmin from "../../../components/ui/bottomNavBarAdmin";
 import useAccUpdate from "./useAccUpdate";
 
 
@@ -123,7 +123,7 @@ export default function ReportHistoryPage() {
                 )}
 
             </View>
-            <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+            <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress} />
         </>
     );
 }

@@ -6,6 +6,7 @@ import cancelIcon from "../../../assets/images/cancelUpdateIcon.png";
 import redTrashIcon from "../../../assets/images/redTrashIcon.png";
 import trashIcon from "../../../assets/images/trashIcon.png";
 import BottomNavBar from "../../../components/ui/bottomNavBar";
+import BottomNavBarAdmin from "../../../components/ui/bottomNavBarAdmin";
 import SuccessModal from "../../../components/ui/successModal";
 import useReportHistory from "./useReportHistory";
 
@@ -24,7 +25,9 @@ export default function ReportHistoryPage() {
         deleteReport, 
         showSuccess, 
         setIsDeleteMode, 
-        isDeleteMode } = useReportHistory();
+        isDeleteMode,
+        isAdmin
+    } = useReportHistory();
 
     useFocusEffect(
         useCallback(() => {
@@ -204,7 +207,9 @@ export default function ReportHistoryPage() {
 
 
             </View>
-            <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+                            {isAdmin ? (
+                                    <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
+                                    : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
         </>
     );
 }

@@ -58,7 +58,7 @@ export const useSignup = () => {
                 username: data.username,
                 password: data.password,   
                 picture: null,
-                access_rank: 1,
+                access_rank: 0,
         });
 
         if (insertError) {

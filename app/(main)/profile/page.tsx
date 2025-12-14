@@ -1,11 +1,12 @@
+import editProfileIcon from "@/assets/images/editReportIcon.png";
+import BottomNavBar from "@/components/ui/bottomNavBar";
+import BottomNavBarAdmin from "@/components/ui/bottomNavBarAdmin";
+import { Ionicons } from "@expo/vector-icons";
+import { router, Stack, useFocusEffect } from "expo-router";
+import { useCallback } from "react";
 import { Controller } from "react-hook-form";
 import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useProfile } from "./useProfile";
-import { router, Stack, useFocusEffect } from "expo-router";
-import BottomNavBar from "@/components/ui/bottomNavBar";
-import editProfileIcon from "@/assets/images/editReportIcon.png"
-import { Ionicons } from "@expo/vector-icons";
-import { useCallback } from "react";
 
 export default function ProfilePage() {
     const {
@@ -15,7 +16,8 @@ export default function ProfilePage() {
         goToChangePassword,
         backToMain,
         activeTab,
-        onTabPress
+        onTabPress,
+        isAdmin
     } = useProfile();
 
     // if (loading) return <Text>Loading...</Text>;
@@ -87,7 +89,9 @@ export default function ProfilePage() {
                         <Text style={styles.logoutText}>Keluar</Text>
                     </TouchableOpacity>
                 </View>
-                <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+                {isAdmin ? (
+                        <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
+                        : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
             </View>
         </>
     );

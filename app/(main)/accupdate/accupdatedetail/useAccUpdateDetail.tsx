@@ -25,7 +25,9 @@ export default function useReportDetail() {
             .from("reports_controller")
             .select("*")
             .eq("report_id", id)
-            .maybeSingle();
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .single();
 
         const { data: report, error: errorReports } = await supabase
             .from("reports")
@@ -38,6 +40,7 @@ export default function useReportDetail() {
             setLoading(false);
             return;
         }
+        console.log("cek old_image_url: ", controller);
 
 
         console.log("cek isi reports: ", report);
@@ -79,10 +82,13 @@ export default function useReportDetail() {
             .select(`
                 id,
                 report_id,
+                old_status,
                 new_status,
                 new_image_url
             `)
             .eq("report_id", id)
+            .order("created_at", { ascending: false })
+            .limit(1)
             .single();
 
         if (controllerError || !controller) {
@@ -93,7 +99,10 @@ export default function useReportDetail() {
 
         const { error: updateControllerError } = await supabase
             .from("reports_controller")
-            .update({ status: 1 })
+            .update({ 
+                status: 1,
+                approved: true,
+             })
             .eq("id", controller.id);
 
         if (updateControllerError) {
@@ -112,6 +121,20 @@ export default function useReportDetail() {
 
         if (updateReportError) {
             console.error("Failed to update report:", updateReportError);
+            setLoading(false);
+            return;
+        }
+
+         const { error: deleteDuplicateError } = await supabase
+            .from("reports_controller")
+            .delete()
+            .eq("report_id", controller.report_id)
+            .eq("old_status", controller.old_status)
+            .eq("new_status", controller.new_status)
+            .neq("id", controller.id);
+
+        if (deleteDuplicateError) {
+            console.error("Delete duplicate error:", deleteDuplicateError);
             setLoading(false);
             return;
         }

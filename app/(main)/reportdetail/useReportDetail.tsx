@@ -195,7 +195,7 @@ export default function useReportDetail() {
             return;
         }
 
-        alert("Perubahan berhasil disimpan di buffer, menunggu approval.");
+        alert("Perubahan berhasil disimpan, menunggu approval.");
         setIsEditing(false);
         fetchReport();
     };

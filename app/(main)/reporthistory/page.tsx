@@ -148,6 +148,9 @@ export default function ReportHistoryPage() {
 
 
                                     <Text style={{ fontSize: 20, color: "#000", fontWeight: 700, marginBottom: 2 }}>{item.judul}</Text>
+                                    {isAdmin && (
+                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.user?.username}</Text>
+                                    )}
                                     <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.status}</Text>
                                     <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{formatDate(item.created_at)}</Text>
                                     {item.alamat ? (

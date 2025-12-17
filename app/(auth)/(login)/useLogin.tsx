@@ -24,9 +24,10 @@ export const useLogin = () => {
 
     const validateLogin = async (data: LoginInput) => {
         try {
-            const { data: authData, error } = await supabase.auth.signInWithPassword({
-                email: data.email,
-                password: data.password,
+            const { data: authData, error } =
+                await supabase.auth.signInWithPassword({
+                    email: data.email,
+                    password: data.password,
             });
 
             if (error) {

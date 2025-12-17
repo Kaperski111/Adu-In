@@ -17,7 +17,7 @@ export default function ReportHistoryPage() {
 
     useFocusEffect(
         useCallback(() => {
-            onTabPress("history");
+            onTabPress("update");
         }, [])
     );
 

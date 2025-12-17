@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 export type TabType = "home" | "report" | "history" | "user" | "update";
 
 export default function useAccUpdate() {
-    const [activeTab, setActiveTab] = useState<TabType>("history");
+    const [activeTab, setActiveTab] = useState<TabType>("update");
     const [data, setData] = useState<any[]>([]);
     const [loading, setLoading] = useState(true);
 
@@ -37,7 +37,8 @@ export default function useAccUpdate() {
             )
         `)
         .eq("status", 0) 
-        .order("id", { ascending: false });
+        .order("created_at", { ascending: false })
+        .limit(1);
 
         if (error) {
             console.error("Error fetching data:", error);

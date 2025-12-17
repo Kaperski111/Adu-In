@@ -129,6 +129,7 @@ export default function useReportDetail() {
 
         if (error) return;
 
+        alert("Perubahan berhasil disimpan, menunggu approval.");
         setIsEditing(false);
         fetchReport();
     };

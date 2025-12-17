@@ -14,7 +14,7 @@ export default function ProfilePage() {
         loading,
         goToEdit,
         goToChangePassword,
-        backToMain,
+        logout,
         activeTab,
         onTabPress,
         isAdmin
@@ -85,7 +85,7 @@ export default function ProfilePage() {
                         <Text style={styles.logoutText}>Ganti Kata Sandi</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.logoutButton} onPress={backToMain}>
+                    <TouchableOpacity style={styles.logoutButton} onPress={logout}>
                         <Text style={styles.logoutText}>Keluar</Text>
                     </TouchableOpacity>
                 </View>

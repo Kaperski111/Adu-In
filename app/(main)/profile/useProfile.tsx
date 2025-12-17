@@ -97,7 +97,19 @@ export function useProfile() {
 
     const goToEdit = () => router.push("/(main)/profile/edit/page");
     const goToChangePassword = () => router.push("/(main)/profile/changePassword/page");
-    const backToMain = () => router.push("/(main)/homepage/page");
+    const logout = async () => {
+    try {
+            await supabase.auth.signOut();
+
+            await AsyncStorage.removeItem("currentUser");
+
+            alert("Logout berhasil");
+
+            router.replace("/(auth)/(login)/page");
+        } catch (error) {
+            console.log("Logout error:", error);
+        }
+    };
 
     useEffect(() => {
         checkIsAdmin();
@@ -112,7 +124,7 @@ export function useProfile() {
         loading,
         goToEdit,
         goToChangePassword,
-        backToMain,
+        logout,
         activeTab,
         onTabPress,
         isAdmin

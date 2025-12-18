@@ -81,12 +81,12 @@ export default function ProfilePage() {
                         }
                     />
 
-                    <TouchableOpacity style={styles.logoutButton} onPress={goToChangePassword}>
-                        <Text style={styles.logoutText}>Ganti Kata Sandi</Text>
+                    <TouchableOpacity style={styles.acceptButton} onPress={goToChangePassword}>
+                        <Text style={styles.buttonText}>Ganti Kata Sandi</Text>
                     </TouchableOpacity>
 
                     <TouchableOpacity style={styles.logoutButton} onPress={logout}>
-                        <Text style={styles.logoutText}>Keluar</Text>
+                        <Text style={styles.buttonText}>Keluar</Text>
                     </TouchableOpacity>
                 </View>
                 {isAdmin ? (
@@ -182,7 +182,7 @@ const styles = StyleSheet.create({
         fontWeight: "600",
     },
 
-    logoutButton: {
+    acceptButton: {
         width: "100%",
         backgroundColor: "#2F64F8",
         paddingVertical: 18,
@@ -191,7 +191,16 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
 
-    logoutText: {
+    logoutButton: {
+        width: "100%",
+        backgroundColor: "#DC2626",
+        paddingVertical: 18,
+        borderRadius: 15,
+        marginTop: 10,
+        alignItems: "center",
+    },
+
+    buttonText: {
         color: "#FFFFFF",
         fontSize: 16,
         fontWeight: "600",

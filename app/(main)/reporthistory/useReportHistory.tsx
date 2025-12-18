@@ -15,6 +15,7 @@ export default function useReportHistory() {
     const [selectedId, setSelectedId] = useState<number | null>(null);
     const [isDeleteMode, setIsDeleteMode] = useState(false);
     const [isAdmin, setIsAdmin] = useState<boolean>(false);
+    const [isSelf, setIsSelf] = useState<boolean>(false);
 
     const checkIsAdmin = async () => {
         setLoading(true);
@@ -40,12 +41,11 @@ export default function useReportHistory() {
                 setIsAdmin(false);
                 return;
             }
-            console.log("Cek akses: ", data.access_rank);
+
             if(data.access_rank === 1){
                 setIsAdmin(true);
-                console.log("test");
             }
-            console.log("Cek isAdmin: ", isAdmin)
+
             setLoading(false);
         } catch (error) {
             console.log("Check admin error:", error);
@@ -59,23 +59,38 @@ export default function useReportHistory() {
     async function fetchData() {
         setLoading(true);
         if(isAdmin){
-            const { data: res, error } = await supabase
-            .from("reports")
-            .select("*, user:users(id, username)")
-            .order("id", { ascending: false });
-            
-            console.log("ngecek isi res: ", res);
+            if(isSelf == true){
+                const storedUser = await AsyncStorage.getItem("currentUser");
+                
+                if (!storedUser) {
+                    throw new Error("No user stored in AsyncStorage");
+                }
 
-            if (error) {
-                console.log("Admin gagal fetch data report:", error);
-                return;
+                const user = JSON.parse(storedUser);
+                const userId = user?.id;
+
+                const { data: res } = await supabase
+                    .from("reports")
+                    .select("*")
+                    .eq("user_id", userId)
+                    .order("id", { ascending: false });
+
+                setData(res ?? []);
+            }else{
+                const { data: res, error } = await supabase
+                    .from("reports")
+                    .select("*, user:users(id, username)")
+                    .order("id", { ascending: false });
+                    
+                    console.log("Cek nama username", res)
+                if (error) {
+                    console.log("Admin gagal fetch data report:", error);
+                    return;
+                }
+
+                setData(res ?? []);
             }
-
-            res?.forEach(item => {
-                console.log('REPORT ID:', item.id, 'USER:', item.user)
-            });
-
-            setData(res ?? []);
+            
         }else{
             const storedUser = await AsyncStorage.getItem("currentUser");
             
@@ -158,14 +173,15 @@ export default function useReportHistory() {
         }
     }
 
-    const init = async () => {
-        await checkIsAdmin(); 
-        console.log("Check admin: ", isAdmin);
-        await fetchData();
-    }
+    useEffect(() => {
+        checkIsAdmin();
+    }, []);
 
     useEffect(() => {
-        init();
+        fetchData();
+    }, [isAdmin, isSelf]);
+
+    useEffect(() => {
 
         const channel = supabase
             .channel("report_changes")
@@ -191,6 +207,8 @@ export default function useReportHistory() {
         deleteReport,
         isDeleteMode,
         setIsDeleteMode,
-        isAdmin
+        isAdmin,
+        isSelf,
+        setIsSelf
     };
 }

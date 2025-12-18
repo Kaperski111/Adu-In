@@ -153,11 +153,11 @@ export default function ReportDetail() {
 
                     {/* Tombol Simpan */}
                     <TouchableOpacity style={styles.updateBtn} onPress={acceptReport}>
-                        <Text style={styles.updateBtnText}>Perbarui</Text>
+                        <Text style={styles.buttonText}>Perbarui</Text>
                     </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.updateBtn} onPress={rejectReport}>
-                        <Text style={styles.updateBtnText}>Batalkan</Text>
+                    <TouchableOpacity style={styles.cancelBtn} onPress={rejectReport}>
+                        <Text style={styles.buttonText}>Batalkan</Text>
                     </TouchableOpacity>
                 </View>
             </ScrollView>
@@ -279,7 +279,15 @@ const styles = StyleSheet.create({
         alignItems: "center",
     },
 
-    updateBtnText: {
+    cancelBtn: {
+        marginTop: 20,
+        backgroundColor: "#DC2626",
+        padding: 15,
+        borderRadius: 12,
+        alignItems: "center",
+    },
+
+    buttonText: {
         color: "#fff",
         fontSize: 16,
         fontWeight: "600"

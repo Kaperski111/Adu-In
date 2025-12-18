@@ -30,6 +30,17 @@ export const useSignup = () => {
 
   const handleSignup = async (data: SignupInput) => {
     try{
+        const { data: existingUser, error: checkError } = await supabase
+          .from("users")
+          .select("id")
+          .eq("email", data.email)
+          .single();
+
+        if (existingUser) {
+          alert("Email sudah terdaftar");
+          return;
+        }
+
         const { data: authData, error: signUpError } = await supabase.auth.signUp({
             email: data.email,
             password: data.password,
@@ -44,11 +55,9 @@ export const useSignup = () => {
         const user = authData.user;
 
         if (!user) {
-            alert("Failed to create user");
+            alert("Gagal dalam pembuatan user");
             return;
         }
-
-        console.log("Auth created:", user.id);
 
         const { error: insertError } = await supabase
             .from("users")
@@ -62,16 +71,14 @@ export const useSignup = () => {
         });
 
         if (insertError) {
-        console.log("Supabase table insert error:", insertError);
-        alert("Failed to save user data");
-        return;
+          console.log("Supabase table insert error:", insertError);
+          alert("Failed to save user data");
+          return;
         }
 
-        console.log("User saved in table");
+        alert("Account berhasil dibuat!");
 
-        alert("Account created successfully!");
-
-        router.push("/(auth)/(login)/page");
+        router.replace("/(auth)/(login)/page");
     } catch (err){
       console.log("Firebase Error: ", err);
       alert("Failed to create account");

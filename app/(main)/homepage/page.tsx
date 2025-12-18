@@ -152,7 +152,6 @@ export default function HomePage() {
           })}
         </View>
 
-        {/* ReportCard Overlay saat tap marker */}
         {selectedReport && (
           <>
             <TouchableOpacity
@@ -182,8 +181,6 @@ export default function HomePage() {
           </>
         )}
 
-
-        {/* bottom nav bar */}
         {isAdmin ? (
         <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
         : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}

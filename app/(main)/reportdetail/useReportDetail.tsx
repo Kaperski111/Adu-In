@@ -1,10 +1,8 @@
 import { supabase } from "@/lib/supabase";
 import { LaporanStatus, Report, UpdateReportInput } from "@/model/report/report-entity";
-import * as FileSystem from "expo-file-system";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
-import { decode } from "base64-arraybuffer";
 
 export default function useReportDetail() {
     const { id } = useLocalSearchParams();
@@ -114,6 +112,25 @@ export default function useReportDetail() {
             form.status === laporan.status &&
             form.imageUrl === laporan.imageUrl
         ) return;
+
+         const { data: existingUpdate, error: checkError } = await supabase
+            .from("reports_controller")
+            .select("id")
+            .eq("report_id", laporan.id)
+            .eq("old_status", laporan.status)
+            .eq("new_status", form.status)
+            .limit(1)
+            .maybeSingle();
+
+        if (checkError) {
+            alert("Error pengecekan");
+            return;
+        }
+
+        if (existingUpdate) {
+            alert("Sudah ada update yang sama menunggu konfirmasi!");
+            return;
+        }
 
         const payload = {
             report_id: laporan.id,

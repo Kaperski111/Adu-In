@@ -26,7 +26,9 @@ export default function ReportHistoryPage() {
         showSuccess, 
         setIsDeleteMode, 
         isDeleteMode,
-        isAdmin
+        isAdmin,
+        isSelf,
+        setIsSelf
     } = useReportHistory();
 
     useFocusEffect(
@@ -74,6 +76,49 @@ export default function ReportHistoryPage() {
                         Riwayat Laporan
                     </Text>
 
+                    {isAdmin && (
+                        <View style={{ flexDirection: "row", gap: 12, marginBottom: 8 }}>
+                            <TouchableOpacity
+                                onPress={() => setIsSelf(true)}
+                                style={{
+                                    paddingVertical: 6,
+                                    paddingHorizontal: 12,
+                                    borderRadius: 6,
+                                    backgroundColor: isSelf ? "#2563EB" : "#E5E7EB",
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        fontSize: 12,
+                                        fontWeight: 600,
+                                        color: isSelf ? "#FFFFFF" : "#374151",
+                                    }}
+                                >
+                                    Sendiri
+                                </Text>
+                            </TouchableOpacity>
+
+                            <TouchableOpacity
+                                onPress={() => setIsSelf(false)}
+                                style={{
+                                    paddingVertical: 6,
+                                    paddingHorizontal: 12,
+                                    borderRadius: 6,
+                                    backgroundColor: !isSelf ? "#2563EB" : "#E5E7EB",
+                                }}
+                            >
+                                <Text
+                                    style={{
+                                        fontSize: 12,
+                                        fontWeight: 600,
+                                        color: !isSelf ? "#FFFFFF" : "#374151",
+                                    }}
+                                >
+                                    Semua
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
 
                     <TouchableOpacity onPress={() => setIsDeleteMode(!isDeleteMode)} style={{ width: 40, alignItems: "flex-end" }}>
                         {isDeleteMode ? (
@@ -148,7 +193,7 @@ export default function ReportHistoryPage() {
 
 
                                     <Text style={{ fontSize: 20, color: "#000", fontWeight: 700, marginBottom: 2 }}>{item.judul}</Text>
-                                    {isAdmin && (
+                                    {isAdmin && (isSelf == false) && (
                                         <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.user?.username}</Text>
                                     )}
                                     <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.status}</Text>

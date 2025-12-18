@@ -1,7 +1,7 @@
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
-import { FlatList, Image, Text, TouchableOpacity, View } from "react-native";
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
 import BottomNavBarAdmin from "../../../components/ui/bottomNavBarAdmin";
 import useAccUpdate from "./useAccUpdate";
 
@@ -38,38 +38,29 @@ export default function ReportHistoryPage() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
-            <View style={{ flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 }}>
+                <View style={styles.container}>
 
-                <View
-                    style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        paddingHorizontal: 8,
-                        paddingTop: 60,
-                        paddingBottom: 20,
-                        borderBottomWidth: 1,
-                        borderBottomColor: "#FFF",
-                    }}
-                >
-                    <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")} style={{ width: 40 }}>
-                        <Ionicons name="arrow-back" size={24} color="#000" />
-                    </TouchableOpacity>
+                    <View
+                        style={styles.header}
+                    >
+                        <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")} style={styles.backButton}>
+                            <Ionicons name="arrow-back" size={24} color="#000" />
+                        </TouchableOpacity>
 
-                    <Text style={{ fontSize: 18, fontWeight: "700", color: "#000" }}>
-                        List Report Update
-                    </Text>
+                        <Text style={styles.headerTitle}>
+                            List Report Update
+                        </Text>
 
-                    <View style={{ width: 40 }} />
+                    <View style={styles.backButton} />
                 </View>
 
                 {loading ? (
-                    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-                        <Text style={{ color: "#999" }}>Memuat...</Text>
+                    <View style={styles.center}>
+                        <Text style={styles.mutedText}>Memuat...</Text>
                     </View>
                 ) : data.length === 0 ? (
-                    <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
-                        <Text style={{ color: "#999" }}>Belum ada update laporan</Text>
+                    <View style={styles.center}>
+                        <Text style={styles.mutedText}>Belum ada update laporan</Text>
                     </View>
                 ) : (
                     <FlatList
@@ -85,36 +76,27 @@ export default function ReportHistoryPage() {
                                     });
                                 }}
                                 activeOpacity={0.7}
-                                style={{
-                                    flexDirection: "row",
-                                    backgroundColor: "#fff",
-                                    borderRadius: 12,
-                                    padding: 12,
-                                    marginBottom: 10,
-                                    marginTop: 10,
-                                    borderWidth: 1,
-                                    borderColor: "#E3E7EC",
-                                }}
+                                style={styles.card}
                             >
-                                <Image source={{ uri: item.image_url }} style={{ width: 100, height: 100, borderRadius: 10 }} />
-                                <View style={{ flex: 1, marginLeft: 16, justifyContent: "center" }}>
-                                    <Text style={{ fontSize: 20, color: "#000", fontWeight: 700, marginBottom: 2 }}>{item.judul}</Text>
-                                    <View style={{ flexDirection: "row", marginBottom: 2 }}>
-                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600 }}>
+                                <Image source={{ uri: item.image_url }} style={styles.image} />
+                                <View style={styles.cardContent}>
+                                    <Text style={styles.title}>{item.judul}</Text>
+                                    <View style={styles.statusRow}>
+                                        <Text style={styles.statusText}>
                                             {item.status}
                                         </Text>
 
-                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginHorizontal: 6 }}>
+                                        <Text style={styles.arrow}>
                                             →
                                         </Text>
 
-                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600 }}>
+                                        <Text style={styles.statusText}>
                                             {item.new_status}
                                         </Text>
                                     </View>
-                                    <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{formatDate(item.created_at)}</Text>
+                                    <Text style={styles.metaText}>{formatDate(item.created_at)}</Text>
                                     {item.alamat ? (
-                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600 }}>{item.alamat}</Text>
+                                        <Text style={styles.metaText}>{item.alamat}</Text>
                                     ) : null}
                                 </View>
                             </TouchableOpacity>
@@ -127,3 +109,91 @@ export default function ReportHistoryPage() {
         </>
     );
 }
+
+const styles = StyleSheet.create({
+  container: {
+    flex: 1,
+    backgroundColor: "#fff",
+    paddingHorizontal: 16,
+  },
+
+  header: {
+    flexDirection: "row",
+    alignItems: "center",
+    justifyContent: "space-between",
+    paddingHorizontal: 8,
+    paddingTop: 60,
+    paddingBottom: 20,
+    borderBottomWidth: 1,
+    borderBottomColor: "#FFF",
+  },
+  backButton: {
+    width: 40,
+  },
+  headerTitle: {
+    fontSize: 18,
+    fontWeight: "700",
+    color: "#000",
+  },
+
+  center: {
+    flex: 1,
+    justifyContent: "center",
+    alignItems: "center",
+  },
+  mutedText: {
+    color: "#999",
+  },
+
+  listContent: {
+    paddingBottom: 100,
+  },
+
+  card: {
+    flexDirection: "row",
+    backgroundColor: "#fff",
+    borderRadius: 12,
+    padding: 12,
+    marginTop: 10,
+    marginBottom: 10,
+    borderWidth: 1,
+    borderColor: "#E3E7EC",
+  },
+  image: {
+    width: 100,
+    height: 100,
+    borderRadius: 10,
+  },
+  cardContent: {
+    flex: 1,
+    marginLeft: 16,
+    justifyContent: "center",
+  },
+  title: {
+    fontSize: 20,
+    color: "#000",
+    fontWeight: "700",
+    marginBottom: 2,
+  },
+  statusRow: {
+    flexDirection: "row",
+    marginBottom: 2,
+  },
+  statusText: {
+    fontSize: 12,
+    color: "#6B7280",
+    fontWeight: "600",
+  },
+  arrow: {
+    fontSize: 12,
+    color: "#6B7280",
+    fontWeight: "600",
+    marginHorizontal: 6,
+  },
+  metaText: {
+    fontSize: 12,
+    color: "#6B7280",
+    fontWeight: "600",
+    marginBottom: 2,
+  },
+});

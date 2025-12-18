@@ -56,12 +56,6 @@ export default function LoginPage() {
         <Text style={styles.loginText}>Masuk</Text>
       </TouchableOpacity>
 
-      <Text style={styles.separator}>──── Lanjut Dengan ────</Text>
-
-      <TouchableOpacity style={styles.googleButton}>
-        <Text style={styles.googleText}>Google</Text>
-      </TouchableOpacity>
-
       <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
         <Text style={styles.signupText}>Buat Akun Baru</Text>
       </TouchableOpacity>
@@ -111,13 +105,6 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#9ca3af",
     marginBottom: 12,
-  },
-  googleButton: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 24,
   },
   googleText: {
     textAlign: "center",

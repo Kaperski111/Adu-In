@@ -1,15 +1,16 @@
 import { supabase } from "@/lib/supabase";
-import { useEffect, useState } from "react";
-import { useLocalSearchParams } from "expo-router";
-import { Report, UpdateReportInput, LaporanStatus } from "@/model/report/report-entity";
+import { LaporanStatus, Report, UpdateReportInput } from "@/model/report/report-entity";
 import * as ImagePicker from "expo-image-picker";
+import { useLocalSearchParams } from "expo-router";
+import { useEffect, useState } from "react";
 
 export default function useReportDetail() {
     const { id } = useLocalSearchParams();
     const [laporan, setLaporan] = useState<Report | null>(null);
-    const [loading, setLoading] = useState<boolean>(true);
+    const [loading, setLoading] = useState(true);
     const [uploadingImage, setUploadingImage] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
+
     const [form, setForm] = useState<UpdateReportInput>({
         namaPelapor: "",
         judul: "",
@@ -27,8 +28,7 @@ export default function useReportDetail() {
             .eq("id", id)
             .single();
 
-        if (error) {
-            console.error("Error fetching report:", error);
+        if (error || !data) {
             setLoading(false);
             return;
         }
@@ -47,52 +47,42 @@ export default function useReportDetail() {
 
         setLaporan(mapped);
         setForm({
-            namaPelapor: data.nama_pelapor,
-            judul: data.judul,
-            deskripsi: data.deskripsi,
-            status: data.status,
-            imageUrl: data.image_url,
+            namaPelapor: mapped.namaPelapor,
+            judul: mapped.judul,
+            deskripsi: mapped.deskripsi,
+            status: mapped.status,
+            imageUrl: mapped.imageUrl,
         });
         setLoading(false);
     };
 
+    const uploadImage = async (uri: string, reportId: string) => {
+        const response = await fetch(uri);
+        const blob = await response.blob();
 
-    async function uploadImage(uri: string) {
-        try {
-            const response = await fetch(uri);
-            const blob = await response.blob();
-            const filename = `report_${id}_${Date.now()}.jpg`;
+        const filename = `report_${reportId}_${Date.now()}.jpg`;
 
-            const { error } = await supabase.storage
-                .from("report-images")
-                .upload(filename, blob, {
-                    contentType: "image/jpeg",
-                    upsert: true
-                });
+        const { error } = await supabase.storage
+            .from("reports")
+            .upload(filename, blob, {
+                contentType: "image/jpeg",
+                upsert: true,
+            });
 
-            if (error) {
-                alert("Upload error: " + error.message);
-                return null;
-            }
+        if (error) return null;
 
-            const { data } = supabase.storage
-                .from("report-images")
-                .getPublicUrl(filename);
+        const { data } = supabase.storage
+            .from("reports")
+            .getPublicUrl(filename);
 
-            return data?.publicUrl ?? null;
+        return data.publicUrl;
+    };
 
-        } catch (err) {
-            alert("Upload error: " + err);
-            return null;
-        }
-    }
 
-    async function takePhoto() {
+
+    const takePhoto = async () => {
         const permission = await ImagePicker.requestCameraPermissionsAsync();
-        if (!permission.granted) {
-            alert("Izin kamera dibutuhkan untuk mengganti foto");
-            return;
-        }
+        if (!permission.granted || !laporan) return;
 
         const result = await ImagePicker.launchCameraAsync({
             allowsEditing: true,
@@ -100,49 +90,63 @@ export default function useReportDetail() {
             quality: 0.7,
         });
 
-        if (!result.canceled) {
-            setUploadingImage(true);
-            const uri = result.assets[0].uri;
+        if (result.canceled) return;
 
-            const uploadedUrl = await uploadImage(uri);
-            setUploadingImage(false);
+        setUploadingImage(true);
 
-            if (!uploadedUrl) return;
+        const uri = result.assets[0].uri;
+        const uploadedUrl = await uploadImage(uri, laporan.id);
 
-            await supabase.from("reports")
-                .update({ image_url: uploadedUrl })
-                .eq("id", id);
+        setUploadingImage(false);
 
-            setLaporan(prev => prev ? { ...prev, imageUrl: uploadedUrl } : prev);
-            setForm(prev => ({ ...prev, imageUrl: uploadedUrl }));
-        }
+        if (!uploadedUrl) return;
 
-    }
+        setForm(prev => ({ ...prev, imageUrl: uploadedUrl }));
+        setLaporan(prev => prev ? { ...prev, imageUrl: uploadedUrl } : prev);
+    };
 
     const updateReport = async () => {
         if (!laporan) return;
 
-        const payload: any = {
-            nama_pelapor: form.namaPelapor,
-            judul: form.judul,
-            deskripsi: form.deskripsi,
-            status: form.status,
-        };
+        if (
+            form.status === laporan.status &&
+            form.imageUrl === laporan.imageUrl
+        ) return;
 
-        if (form.imageUrl !== laporan.imageUrl) {
-            payload.image_url = form.imageUrl;
-        }
+         const { data: existingUpdate, error: checkError } = await supabase
+            .from("reports_controller")
+            .select("id")
+            .eq("report_id", laporan.id)
+            .eq("old_status", laporan.status)
+            .eq("new_status", form.status)
+            .limit(1)
+            .maybeSingle();
 
-        const { error } = await supabase
-            .from("reports")
-            .update(payload)
-            .eq("id", id);
-
-        if (error) {
-            console.error("Error updating:", error);
+        if (checkError) {
+            alert("Error pengecekan");
             return;
         }
 
+        if (existingUpdate) {
+            alert("Sudah ada update yang sama menunggu konfirmasi!");
+            return;
+        }
+
+        const payload = {
+            report_id: laporan.id,
+            old_image_url: laporan.imageUrl,
+            new_image_url: form.imageUrl,
+            old_status: laporan.status,
+            new_status: form.status,
+        };
+
+        const { error } = await supabase
+            .from("reports_controller")
+            .insert(payload);
+
+        if (error) return;
+
+        alert("Perubahan berhasil disimpan, menunggu approval.");
         setIsEditing(false);
         fetchReport();
     };

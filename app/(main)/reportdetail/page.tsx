@@ -102,25 +102,27 @@ export default function ReportDetail() {
                     {/* Nama Pelapor */}
                     <Text style={styles.label}>Nama Pelapor</Text>
                     <TextInput
-                        style={[styles.input, isEditing && { backgroundColor: "#fff" }]}
+                        style={[styles.input]}
                         value={form.namaPelapor}
                         editable={false}
+                        pointerEvents="none"
                     // onChangeText={(t) => setForm({ ...form, namaPelapor: t })}
                     />
 
                     {/* Alamat */}
                     <Text style={styles.label}>Lokasi Kejadian</Text>
                     <TextInput
-                        style={[styles.alamat, isEditing && { backgroundColor: "#fff" }]}
+                        style={[styles.alamat]}
                         editable={false}
                         multiline
                         value={laporan.alamat}
+                        pointerEvents="none"
                     />
 
                     {/* Dibuat Pada */}
                     <Text style={styles.label}>Dibuat Pada</Text>
                     <TextInput
-                        style={[styles.input, isEditing && { backgroundColor: "#fff" }]}
+                        style={[styles.input]}
                         editable={false}
                         value={formatDateTime(laporan.tanggal)}
                     />
@@ -144,10 +146,11 @@ export default function ReportDetail() {
                     {/* Deskripsi */}
                     <Text style={styles.label}>Deskripsi Laporan</Text>
                     <TextInput
-                        style={[styles.description, isEditing && { backgroundColor: "#fff" }]}
+                        style={[styles.description]}
                         multiline
                         value={form.deskripsi}
                         editable={false}
+                        pointerEvents="none"
                     // onChangeText={(t) => setForm({ ...form, deskripsi: t })}
                     />
 

@@ -1,7 +1,7 @@
+import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSignup } from "./useSignup";
-import { Stack } from "expo-router";
 
 export default function SignupPage() {
   const {
@@ -91,11 +91,6 @@ export default function SignupPage() {
           <Text style={styles.signupText}>Buat Akun</Text>
         </TouchableOpacity>
 
-        <Text style={styles.separator}>──── Bergabung Dengan ────</Text>
-
-        <TouchableOpacity style={styles.googleButton}>
-          <Text style={styles.googleText}>Google</Text>
-        </TouchableOpacity>
       </View>
     </>
   );
@@ -143,16 +138,5 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#9ca3af",
     marginBottom: 12,
-  },
-  googleButton: {
-    borderWidth: 1,
-    borderColor: "#ccc",
-    paddingVertical: 12,
-    borderRadius: 12,
-    marginBottom: 24,
-  },
-  googleText: {
-    textAlign: "center",
-    fontWeight: "600",
   },
 });

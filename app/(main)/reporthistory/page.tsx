@@ -1,18 +1,35 @@
-import { View, Text, FlatList, Image, TouchableOpacity, Pressable } from "react-native";
-import { router, Stack, useFocusEffect } from "expo-router";
-import useReportHistory from "./useReportHistory";
-import BottomNavBar from "../../../components/ui/bottomNavBar";
 import { Ionicons } from "@expo/vector-icons";
-import trashIcon from "../../../assets/images/trashIcon.png"
-import redTrashIcon from "../../../assets/images/redTrashIcon.png"
-import cancelIcon from "../../../assets/images/cancelUpdateIcon.png"
-import SuccessModal from "../../../components/ui/successModal";
+import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
+import { FlatList, Image, StyleSheet, Text, TouchableOpacity, View } from "react-native";
+import cancelIcon from "../../../assets/images/cancelUpdateIcon.png";
+import redTrashIcon from "../../../assets/images/redTrashIcon.png";
+import trashIcon from "../../../assets/images/trashIcon.png";
+import BottomNavBar from "../../../components/ui/bottomNavBar";
+import BottomNavBarAdmin from "../../../components/ui/bottomNavBarAdmin";
+import SuccessModal from "../../../components/ui/successModal";
+import useReportHistory from "./useReportHistory";
 
 
 
 export default function ReportHistoryPage() {
-    const { data, loading, activeTab, onTabPress, setSelectedId, setShowConfirm, setShowSuccess, showConfirm, deleteReport, showSuccess, setIsDeleteMode, isDeleteMode } = useReportHistory();
+    const { 
+        data, 
+        loading, 
+        activeTab, 
+        onTabPress, 
+        setSelectedId, 
+        setShowConfirm, 
+        setShowSuccess, 
+        showConfirm, 
+        deleteReport, 
+        showSuccess, 
+        setIsDeleteMode, 
+        isDeleteMode,
+        isAdmin,
+        isSelf,
+        setIsSelf
+    } = useReportHistory();
 
     useFocusEffect(
         useCallback(() => {
@@ -38,38 +55,66 @@ export default function ReportHistoryPage() {
         <>
             <Stack.Screen options={{ headerShown: false }} />
             <View style={{ flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 }}>
+                <View style={styles.headerOverlay}>
+                    <View style={styles.searchBar}>
+                        <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")} style={{ width: 40 }}>
+                            <Ionicons name="arrow-back" size={24} color="#000" />
+                        </TouchableOpacity>
 
-                <View
-                    style={{
-                        flexDirection: "row",
-                        alignItems: "center",
-                        justifyContent: "space-between",
-                        paddingHorizontal: 8,
-                        paddingTop: 60,
-                        paddingBottom: 20,
-                        borderBottomWidth: 1,
-                        borderBottomColor: "#FFF",
-                    }}
-                >
-                    <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")} style={{ width: 40 }}>
-                        <Ionicons name="arrow-back" size={24} color="#000" />
-                    </TouchableOpacity>
+                        <Text style={{ fontSize: 18, fontWeight: "700", color: "#000" }}>
+                            Riwayat Laporan
+                        </Text>
 
-                    <Text style={{ fontSize: 18, fontWeight: "700", color: "#000" }}>
-                        Riwayat Laporan
-                    </Text>
+                        <TouchableOpacity onPress={() => setIsDeleteMode(!isDeleteMode)} style={{ width: 40, alignItems: "flex-end" }}>
+                            {isDeleteMode ? (
+                                <Image source={cancelIcon} style={{ width: 72, height: 24 }} />
+                            ) : (
+                                <Image source={trashIcon} style={{ width: 24, height: 24 }} />
+                            )}
+                        </TouchableOpacity>
 
+                        {/* <View style={{ width: 40 }} /> */}
+                    </View>
 
-                    <TouchableOpacity onPress={() => setIsDeleteMode(!isDeleteMode)} style={{ width: 40, alignItems: "flex-end" }}>
-                        {isDeleteMode ? (
-                            <Image source={cancelIcon} style={{ width: 72, height: 24 }} />
-                        ) : (
-                            <Image source={trashIcon} style={{ width: 24, height: 24 }} />
-                        )}
-                    </TouchableOpacity>
+                    {isAdmin && (
+                        <View style={styles.filterContainer}>
+                            <TouchableOpacity
+                                onPress={() => setIsSelf(true)}
+                                style={[
+                                    styles.filterButton,
+                                    isSelf && styles.filterButtonSelected,
+                                ]}
+                            >
+                                <Text
+                                    style={[
+                                        styles.filterButtonText,
+                                        isSelf && styles.filterButtonTextSelected,
+                                    ]}
+                                >
+                                    Sendiri
+                                </Text>
+                            </TouchableOpacity>
 
-                    {/* <View style={{ width: 40 }} /> */}
+                            <TouchableOpacity
+                                onPress={() => setIsSelf(false)}
+                                style={[
+                                    styles.filterButton,
+                                    !isSelf && styles.filterButtonSelected,
+                                ]}
+                            >
+                                <Text
+                                    style={[
+                                        styles.filterButtonText,
+                                        !isSelf && styles.filterButtonTextSelected,
+                                    ]}
+                                >
+                                    Semua
+                                </Text>
+                            </TouchableOpacity>
+                        </View>
+                    )}
                 </View>
+
                 {loading ? (
                     <View style={{ flex: 1, justifyContent: "center", alignItems: "center" }}>
                         <Text style={{ color: "#999" }}>Memuat...</Text>
@@ -133,6 +178,9 @@ export default function ReportHistoryPage() {
 
 
                                     <Text style={{ fontSize: 20, color: "#000", fontWeight: 700, marginBottom: 2 }}>{item.judul}</Text>
+                                    {isAdmin && (isSelf == false) && (
+                                        <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.user?.username}</Text>
+                                    )}
                                     <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{item.status}</Text>
                                     <Text style={{ fontSize: 12, color: "#6B7280", fontWeight: 600, marginBottom: 2 }}>{formatDate(item.created_at)}</Text>
                                     {item.alamat ? (
@@ -192,7 +240,64 @@ export default function ReportHistoryPage() {
 
 
             </View>
-            <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+            {isAdmin ? (
+                <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
+            : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
         </>
     );
 }
+
+
+const styles = StyleSheet.create({
+  headerOverlay: {
+    position: "absolute",
+    top: 50,
+    alignSelf: "center",
+    width: "88%",
+    zIndex: 10,
+  },
+
+  /* Search Bar */
+  searchBar: {
+    backgroundColor: "#fff",
+    borderRadius: 24,
+    flexDirection: "row",
+    alignItems: "center",
+    paddingHorizontal: 16,
+    paddingVertical: 6,
+    elevation: 5,
+  },
+  searchInput: {
+    flex: 1,
+    paddingVertical: 12,
+    marginLeft: 6,
+  },
+
+  /* Filter */
+  filterContainer: {
+    flexDirection: "row",
+    justifyContent: "center",
+    gap: 8,
+    marginTop: 10,
+  },
+  filterButton: {
+    backgroundColor: "#fff",
+    paddingHorizontal: 16,
+    paddingVertical: 8,
+    borderRadius: 20,
+    borderWidth: 1,
+    borderColor: "#E5E7EB",
+  },
+  filterButtonSelected: {
+    backgroundColor: "#3B82F6",
+    borderColor: "#3B82F6",
+  },
+  filterButtonText: {
+    fontSize: 12,
+    fontWeight: "600",
+    color: "#6B7280",
+  },
+  filterButtonTextSelected: {
+    color: "#fff",
+  },
+});

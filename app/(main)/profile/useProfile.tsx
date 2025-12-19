@@ -4,7 +4,7 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
-export type TabType = "home" | "report" | "history" | "user";
+export type TabType = "home" | "report" | "history" | "user" | "update";
 
 export function useProfile() {
 
@@ -28,6 +28,39 @@ export function useProfile() {
             },
         }
     );
+
+      const [isAdmin, setIsAdmin] = useState(false);
+
+    const checkIsAdmin = async () => {
+        try {
+            const storedUser = await AsyncStorage.getItem("currentUser");
+
+            if (!storedUser) {
+                
+                setIsAdmin(false);
+                return;
+            }
+
+            const user = JSON.parse(storedUser);
+
+            const { data, error } = await supabase
+                .from("users")
+                .select("access_rank")
+                .eq("id", user.id)
+                .single();
+
+            if (error) {
+            console.log(error);
+            setIsAdmin(false);
+            return;
+            }
+
+            setIsAdmin(data.access_rank === 1);
+        } catch (error) {
+            console.log("Check admin error:", error);
+            setIsAdmin(false);
+        }
+    }
 
     const [loading, setLoading] = useState(true);
     const loadUser = async () => {
@@ -64,19 +97,36 @@ export function useProfile() {
 
     const goToEdit = () => router.push("/(main)/profile/edit/page");
     const goToChangePassword = () => router.push("/(main)/profile/changePassword/page");
-    const backToMain = () => router.push("/(main)/homepage/page");
+    const logout = async () => {
+    try {
+            await supabase.auth.signOut();
+
+            await AsyncStorage.removeItem("currentUser");
+
+            alert("Logout berhasil");
+
+            router.replace("/(auth)/(login)/page");
+        } catch (error) {
+            console.log("Logout error:", error);
+        }
+    };
 
     useEffect(() => {
+        checkIsAdmin();
         loadUser();
     }, []);
+
+    useEffect(() => {
+    });
 
     return {
         control,
         loading,
         goToEdit,
         goToChangePassword,
-        backToMain,
+        logout,
         activeTab,
-        onTabPress
+        onTabPress,
+        isAdmin
     };
 }

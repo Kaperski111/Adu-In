@@ -24,9 +24,10 @@ export const useLogin = () => {
 
     const validateLogin = async (data: LoginInput) => {
         try {
-            const { data: authData, error } = await supabase.auth.signInWithPassword({
-                email: data.email,
-                password: data.password,
+            const { data: authData, error } =
+                await supabase.auth.signInWithPassword({
+                    email: data.email,
+                    password: data.password,
             });
 
             if (error) {
@@ -41,7 +42,7 @@ export const useLogin = () => {
 
             await AsyncStorage.setItem("currentUser", JSON.stringify(user));
 
-            router.replace("/(main)/profile/page");
+            router.replace("/(main)/homepage/page");
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);

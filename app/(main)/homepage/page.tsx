@@ -7,6 +7,7 @@ import MapView, { Circle, Marker, Polyline } from "react-native-maps";
 import { useSafeAreaInsets } from "react-native-safe-area-context";
 import ReportCard from "../../../app/(cards)/reportcard/reportcard";
 import BottomNavBar from "../../../components/ui/bottomNavBar";
+import BottomNavBarAdmin from "../../../components/ui/bottomNavBarAdmin";
 import { useMap } from "./useHomepage";
 
 export default function HomePage() {
@@ -35,6 +36,7 @@ export default function HomePage() {
     routeData,
     setRouteData,
     getDirections,
+    isAdmin
   } = useMap();
 
   const mapRef = useRef<MapView>(null);
@@ -313,7 +315,6 @@ export default function HomePage() {
           })}
         </View>
 
-        {/* ReportCard Overlay saat tap marker */}
         {selectedReport && (
           <>
             <TouchableOpacity
@@ -382,6 +383,9 @@ export default function HomePage() {
 
         {/* bottom nav bar */}
         <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
+        {isAdmin ? (
+        <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
+        : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
       </View>
     </>
   );

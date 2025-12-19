@@ -51,9 +51,6 @@ export default{
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
-    },
-    "extra": {
-      "googleMapsApiKey": process.env.GOOGLE_MAPS_API_KEY
     }
   }
 }

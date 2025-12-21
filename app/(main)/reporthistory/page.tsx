@@ -13,18 +13,18 @@ import useReportHistory from "./useReportHistory";
 
 
 export default function ReportHistoryPage() {
-    const { 
-        data, 
-        loading, 
-        activeTab, 
-        onTabPress, 
-        setSelectedId, 
-        setShowConfirm, 
-        setShowSuccess, 
-        showConfirm, 
-        deleteReport, 
-        showSuccess, 
-        setIsDeleteMode, 
+    const {
+        data,
+        loading,
+        activeTab,
+        onTabPress,
+        setSelectedId,
+        setShowConfirm,
+        setShowSuccess,
+        showConfirm,
+        deleteReport,
+        showSuccess,
+        setIsDeleteMode,
         isDeleteMode,
         isAdmin,
         isSelf,
@@ -54,7 +54,14 @@ export default function ReportHistoryPage() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
-            <View style={{ flex: 1, backgroundColor: "#fff", paddingHorizontal: 16 }}>
+            <View
+                style={{
+                    flex: 1,
+                    backgroundColor: "#fff",
+                    paddingHorizontal: 16,
+                    paddingTop: isAdmin ? 140 : 96,
+                }}
+            >
                 <View style={styles.headerOverlay}>
                     <View style={styles.searchBar}>
                         <TouchableOpacity onPress={() => router.replace("/(main)/homepage/page")} style={{ width: 40 }}>
@@ -127,7 +134,11 @@ export default function ReportHistoryPage() {
                     <FlatList
                         data={data}
                         keyExtractor={(item) => item.id.toString()}
-                        contentContainerStyle={{ paddingBottom: 100 }}
+                        contentContainerStyle={{
+                            paddingTop: 8,
+                            paddingBottom: 140,
+                        }}
+                        showsVerticalScrollIndicator={false}
                         renderItem={({ item }) => (
                             <TouchableOpacity
                                 onPress={() => {
@@ -241,63 +252,70 @@ export default function ReportHistoryPage() {
 
             </View>
             {isAdmin ? (
-                <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
-            : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
+                <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress} />)
+                : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />)}
         </>
     );
 }
 
 
 const styles = StyleSheet.create({
-  headerOverlay: {
-    position: "absolute",
-    top: 50,
-    alignSelf: "center",
-    width: "88%",
-    zIndex: 10,
-  },
+    headerOverlay: {
+        position: "absolute",
+        top: 48,
+        left: 0,
+        right: 0,
+        paddingHorizontal: 16,
+        zIndex: 10,
+    },
 
-  /* Search Bar */
-  searchBar: {
-    backgroundColor: "#fff",
-    borderRadius: 24,
-    flexDirection: "row",
-    alignItems: "center",
-    paddingHorizontal: 16,
-    paddingVertical: 6,
-    elevation: 5,
-  },
-  searchInput: {
-    flex: 1,
-    paddingVertical: 12,
-    marginLeft: 6,
-  },
 
-  /* Filter */
-  filterContainer: {
-    flexDirection: "row",
-    justifyContent: "center",
-    gap: 8,
-    marginTop: 10,
-  },
-  filterButton: {
-    backgroundColor: "#fff",
-    paddingHorizontal: 16,
-    paddingVertical: 8,
-    borderRadius: 20,
-    borderWidth: 1,
-    borderColor: "#E5E7EB",
-  },
-  filterButtonSelected: {
-    backgroundColor: "#3B82F6",
-    borderColor: "#3B82F6",
-  },
-  filterButtonText: {
-    fontSize: 12,
-    fontWeight: "600",
-    color: "#6B7280",
-  },
-  filterButtonTextSelected: {
-    color: "#fff",
-  },
+    /* Search Bar */
+    searchBar: {
+        backgroundColor: "#fff",
+        borderRadius: 24,
+        flexDirection: "row",
+        alignItems: "center",
+        paddingHorizontal: 16,
+        paddingVertical: 10,
+        elevation: 5,
+        justifyContent: "space-between",
+    },
+
+    searchInput: {
+        flex: 1,
+        paddingVertical: 12,
+        marginLeft: 6,
+    },
+
+    /* Filter */
+    filterContainer: {
+        flexDirection: "row",
+        justifyContent: "center",
+        gap: 12,
+        marginTop: 12,
+    },
+    filterButton: {
+        minWidth: 100,
+        alignItems: "center",
+        backgroundColor: "#fff",
+        paddingHorizontal: 20,
+        paddingVertical: 10,
+        borderRadius: 999,
+        borderWidth: 1,
+        borderColor: "#E5E7EB",
+    },
+    filterButtonSelected: {
+        backgroundColor: "#2563EB",
+        borderColor: "#2563EB",
+    },
+
+    filterButtonText: {
+        fontSize: 12,
+        fontWeight: "600",
+        color: "#6B7280",
+    },
+    filterButtonTextSelected: {
+        color: "#fff",
+    },
 });

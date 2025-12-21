@@ -249,7 +249,7 @@ export default function HomePage() {
 
         {/* Place Suggestions Dropdown */}
         {placeSuggestions.length > 0 && (
-          <View style={[styles.suggestionsContainer, { top: insets.top + 16 + 48 + 8 }]}>
+          <View style={[styles.suggestionsContainer, { top: insets.top + 16 + 48 + 16 }]}>
             <FlatList
               data={placeSuggestions}
               keyExtractor={(item) => item.place_id}
@@ -278,7 +278,7 @@ export default function HomePage() {
         )}
 
         {/* Filter Buttons (1-5 Km) - untuk zoom map */}
-        <View style={[styles.filterContainer, { top: insets.top + 16 + 48 + 8 }]}>
+        <View style={[styles.filterContainer, { top: insets.top + 16 + 48 + 16 }]}>
           {[1, 2, 3, 4, 5].map((km) => {
             const isSelected = zoomLevel === km;
             return (
@@ -344,9 +344,9 @@ export default function HomePage() {
           </>
         )}
 
-        {/* Route Info Card - di tengah */}
+        {/* Route Info Card - di bawah filter */}
         {selectedPlaceLocation && routeData && (
-          <View style={styles.routeInfoCardContainer}>
+          <View style={[styles.routeInfoCardContainer, { top: insets.top + 16 + 48 + 16 + 40 + 8 }]}>
             <View style={styles.routeInfoCard}>
               <View style={styles.routeInfoRow}>
                 <Ionicons name="time-outline" size={18} color="#2563EB" />
@@ -378,6 +378,27 @@ export default function HomePage() {
             activeOpacity={0.8}
           >
             <Text style={styles.directionsButtonText}>Arahkan</Text>
+          </TouchableOpacity>
+        )}
+
+        {/* Lokasi Saya Button - di kanan, untuk zoom kembali ke user location */}
+        {location && (
+          <TouchableOpacity
+            style={styles.myLocationButton}
+            onPress={() => {
+              if (location && mapRef.current) {
+                const delta = getZoomDelta(zoomLevel || 1);
+                mapRef.current.animateToRegion({
+                  latitude: location.latitude,
+                  longitude: location.longitude,
+                  latitudeDelta: delta,
+                  longitudeDelta: delta,
+                }, 1000);
+              }
+            }}
+            activeOpacity={0.8}
+          >
+            <Text style={styles.myLocationButtonText}>Lokasi saya</Text>
           </TouchableOpacity>
         )}
 
@@ -489,7 +510,6 @@ const styles = StyleSheet.create({
   },
   routeInfoCardContainer: {
     position: "absolute",
-    bottom: 120, // Di atas navbar (navbar bottom: 30, height ~70, gap ~20)
     alignSelf: "center", // Di tengah
     zIndex: 2,
   },
@@ -535,6 +555,24 @@ const styles = StyleSheet.create({
     fontWeight: "500",
   },
   directionsButtonText: {
+    color: "#fff",
+    fontSize: 16,
+    fontWeight: "600",
+  },
+  myLocationButton: {
+    position: "absolute",
+    bottom: 120, // Di atas navbar (navbar bottom: 30, height ~70, gap ~20)
+    right: 30, // Sejajar dengan sisi kanan navbar (paddingHorizontal navbar)
+    backgroundColor: "#2563EB", // Warna biru navbar
+    paddingVertical: 14,
+    paddingHorizontal: 20,
+    borderRadius: 25,
+    alignItems: "center",
+    justifyContent: "center",
+    elevation: 5,
+    zIndex: 2,
+  },
+  myLocationButtonText: {
     color: "#fff",
     fontSize: 16,
     fontWeight: "600",

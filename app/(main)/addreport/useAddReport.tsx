@@ -14,6 +14,8 @@ export function useAddReport() {
   const [judul, setJudul] = useState<string>("");
   const [deskripsi, setDeskripsi] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
+  const [showSuccessModal, setShowSuccessModal] = useState<boolean>(false);
+  const [showSameReportModal, setShowSameReportModal] = useState<boolean>(false);
 
   // Form validation: button enabled jika semua field terisi
   const isFormValid = !!(
@@ -141,6 +143,37 @@ export function useAddReport() {
 
       const imageUrl = urlData.publicUrl;
 
+      // 4. Cek apakah sudah ada report di lokasi yang sama
+      // Toleransi: 0.0001 derajat ≈ 10 meter
+      const tolerance = 0.0001;
+      const { data: existingReports, error: checkError } = await supabase
+        .from("reports")
+        .select("id, latitude, longitude")
+        .gte("latitude", latitude - tolerance)
+        .lte("latitude", latitude + tolerance)
+        .gte("longitude", longitude - tolerance)
+        .lte("longitude", longitude + tolerance);
+
+      if (checkError) {
+        console.error("Error checking existing reports:", checkError);
+        Alert.alert("Error", "Gagal memverifikasi lokasi. Silakan coba lagi.");
+        setIsSubmitting(false);
+        return;
+      }
+
+      // Cek apakah ada report yang benar-benar sama (dalam toleransi)
+      const hasSameLocation = existingReports?.some((report: any) => {
+        const latDiff = Math.abs(report.latitude - latitude);
+        const lngDiff = Math.abs(report.longitude - longitude);
+        return latDiff <= tolerance && lngDiff <= tolerance;
+      });
+
+      if (hasSameLocation) {
+        setShowSameReportModal(true);
+        setIsSubmitting(false);
+        return;
+      }
+
       // 5. Insert report ke database
       const reportData: CreateReportInput = {
         namaPelapor: namaPelapor.trim(),
@@ -172,18 +205,23 @@ export function useAddReport() {
         return;
       }
 
-      Alert.alert("Berhasil", "Laporan berhasil dibuat!", [
-        {
-          text: "OK",
-          onPress: () => router.back(),
-        },
-      ]);
+      // Show success modal
+      setShowSuccessModal(true);
     } catch (error) {
       console.error("Submit error:", error);
       Alert.alert("Error", "Terjadi kesalahan. Silakan coba lagi.");
     } finally {
       setIsSubmitting(false);
     }
+  };
+
+  const handleCloseModal = () => {
+    setShowSuccessModal(false);
+    router.replace("/(main)/homepage/page");
+  };
+
+  const handleCloseSameReportModal = () => {
+    setShowSameReportModal(false);
   };
 
   return {
@@ -199,6 +237,10 @@ export function useAddReport() {
     handleSubmit,
     isSubmitting,
     isFormValid,
+    showSuccessModal,
+    handleCloseModal,
+    showSameReportModal,
+    handleCloseSameReportModal,
   };
 }
 

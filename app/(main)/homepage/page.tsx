@@ -66,15 +66,12 @@ export default function HomePage() {
 
   // Handle place selection
   const handlePlaceSelect = async (place: any) => {
-    console.log("📍 Selecting place:", place.description, place.place_id);
     setSearchText(place.description);
     setPlaceSuggestions([]);
     
     const placeDetails = await getPlaceDetails(place.place_id);
-    console.log("📍 Place details:", placeDetails);
     
     if (placeDetails) {
-      console.log("📍 Location:", placeDetails.location);
       
       // Set selected place location untuk marker ungu
       setSelectedPlaceLocation({
@@ -86,10 +83,6 @@ export default function HomePage() {
       // Wait a bit untuk ensure mapRef is ready
       setTimeout(() => {
         if (mapRef.current) {
-          console.log("📍 Animating to region:", {
-            lat: placeDetails.location.latitude,
-            lng: placeDetails.location.longitude,
-          });
           mapRef.current.animateToRegion({
             latitude: placeDetails.location.latitude,
             longitude: placeDetails.location.longitude,
@@ -257,7 +250,6 @@ export default function HomePage() {
                 <TouchableOpacity
                   style={styles.suggestionItem}
                   onPress={() => {
-                    console.log(`📍 Selected place: ${item.description}`);
                     handlePlaceSelect(item);
                   }}
                   activeOpacity={0.7}

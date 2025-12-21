@@ -18,7 +18,6 @@ export default function useReportDetail() {
     });
 
     const fetchReport = async () => {
-        console.log("fetchReport id:", id);
         if (!id) return;
 
         const { data: controller, error: errorController } = await supabase
@@ -40,10 +39,6 @@ export default function useReportDetail() {
             setLoading(false);
             return;
         }
-        console.log("cek old_image_url: ", controller);
-
-
-        console.log("cek isi reports: ", report);
 
         const mapped: AccUpdateReport = {
             id: report.id,

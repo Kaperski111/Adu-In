@@ -1,8 +1,8 @@
+import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useChangePassword } from "./useChangePassword";
-import { Stack } from "expo-router";
 
 export default function ChangePasswordPage() {
     const {
@@ -26,7 +26,7 @@ export default function ChangePasswordPage() {
 
                     <Text style={styles.headerTitle}>Kata Sandi</Text>
 
-                    <View style={{ width: 28 }} /> {/* Supaya judul tetap center */}
+                    <View style={{ width: 28 }} />
                 </View>
 
                 <View style={styles.paddingBox}>

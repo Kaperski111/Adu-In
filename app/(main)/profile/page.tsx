@@ -5,7 +5,7 @@ import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
 import { Controller } from "react-hook-form";
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useProfile } from "./useProfile";
 
 export default function ProfilePage() {
@@ -31,24 +31,24 @@ export default function ProfilePage() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
-            <View style={styles.container}>
-                <View style={styles.headerBox}>
-                    <TouchableOpacity
-                        style={styles.backIconBox}
-                        onPress={() => router.replace("/(main)/homepage/page")}
-                    >
-                        <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
-                    </TouchableOpacity>
-                    <Text style={styles.headerText}>
-                        Profil
-                    </Text>
+            <ScrollView style={styles.container}>
+                <View style={styles.blueBackground}>
+                    <View style={styles.headerRow}>
+                        <TouchableOpacity
+                            style={styles.backIconBox}
+                            onPress={() => router.replace("/(main)/homepage/page")}
+                        >
+                            <Ionicons name="arrow-back" size={24} color="#FFFFFF" />
+                        </TouchableOpacity>
 
-                    <TouchableOpacity style={styles.editIconBox} onPress={goToEdit}>
-                        <Image source={editProfileIcon} style={{ width: 20, height: 20 }}></Image>
-                    </TouchableOpacity>
-                </View>
+                        <Text style={styles.headerText}>
+                            Profil
+                        </Text>
 
-                <View style={styles.profileSection}>
+                        <TouchableOpacity style={styles.editIconBox} onPress={goToEdit}>
+                            <Image source={editProfileIcon} style={{ width: 20, height: 20 }}></Image>
+                        </TouchableOpacity>
+                    </View>
                     <Controller
                         control={control}
                         name="profilePicture"
@@ -63,6 +63,11 @@ export default function ProfilePage() {
                         )
                         }
                     />
+                    
+                </View>
+
+                <View style={styles.card}>
+                    
 
                     <Controller
                         control={control}
@@ -88,11 +93,14 @@ export default function ProfilePage() {
                     <TouchableOpacity style={styles.logoutButton} onPress={logout}>
                         <Text style={styles.buttonText}>Keluar</Text>
                     </TouchableOpacity>
+
+                
                 </View>
-                {isAdmin ? (
-                        <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
-                        : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
-            </View>
+                
+            </ScrollView>
+            {isAdmin ? (
+                    <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
+                    : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
         </>
     );
 }
@@ -204,5 +212,31 @@ const styles = StyleSheet.create({
         color: "#FFFFFF",
         fontSize: 16,
         fontWeight: "600",
+    },
+
+    blueBackground: {
+        backgroundColor: "#2563EB",
+        paddingTop: 25,
+        paddingBottom: 80,
+        alignItems: "center",
+    },
+
+    headerRow: {
+        flexDirection: "row",
+        alignItems: "center",
+        justifyContent: "space-between",
+        width: "100%",
+        paddingHorizontal: 30,
+        marginTop: 30,
+        marginBottom: 20,
+    },
+
+    card: {
+        marginTop: -40,
+        backgroundColor: "#fff",
+        padding: 20,
+        borderTopLeftRadius: 40,
+        borderTopRightRadius: 40,
+        minHeight: 600,
     },
 });

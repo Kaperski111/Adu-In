@@ -119,6 +119,7 @@ export default function useReportDetail() {
             .eq("report_id", laporan.id)
             .eq("old_status", laporan.status)
             .eq("new_status", form.status)
+            .eq("status", 1)
             .limit(1)
             .maybeSingle();
 

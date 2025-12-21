@@ -44,7 +44,6 @@ export function useChangePassword() {
 
             setCurrPassword(data?.password);
 
-            console.log("cek currPasword: ", data?.password);
         } catch (error) { 
             console.error("Failed to load user profile:", error); 
         } finally { 

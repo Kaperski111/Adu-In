@@ -1,3 +1,5 @@
+import SameReportFailModal from "@/components/ui/sameReportFailModal";
+import SuccessModal from "@/components/ui/successModal";
 import { Ionicons } from "@expo/vector-icons";
 import { Stack, useRouter } from "expo-router";
 import {
@@ -25,7 +27,11 @@ export default function AddReportPage() {
     setDeskripsi,
     handleSubmit,
     isSubmitting,
-    isFormValid
+    isFormValid,
+    showSuccessModal,
+    handleCloseModal,
+    showSameReportModal,
+    handleCloseSameReportModal,
   } = useAddReport();
 
   return (
@@ -115,6 +121,20 @@ export default function AddReportPage() {
             </Text>
           </TouchableOpacity>
         </ScrollView>
+
+        {/* Success Modal */}
+        <SuccessModal
+          visible={showSuccessModal}
+          message="Laporanmu berhasil dibuat"
+          onClose={handleCloseModal}
+        />
+
+        {/* Same Report Fail Modal */}
+        <SameReportFailModal
+          visible={showSameReportModal}
+          message="Laporan di tempat yang sama sudah ada!"
+          onClose={handleCloseSameReportModal}
+        />
       </View>
     </>
   );

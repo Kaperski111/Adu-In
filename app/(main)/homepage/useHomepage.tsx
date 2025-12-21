@@ -2,6 +2,7 @@ import { supabase } from "@/lib/supabase";
 import { Report } from "@/model/report/report-entity";
 import { MapService } from "@/services/MapService";
 import AsyncStorage from "@react-native-async-storage/async-storage";
+import Constants from "expo-constants";
 import { useEffect, useRef, useState } from "react";
 
 export type TabType = "home" | "report" | "history" | "user" | "update";
@@ -32,9 +33,8 @@ export function useMap() {
   // const [searchText, setSearchText] = useState("");
   // const [location, setLocation] = useState<any>(null);
   const [allReports, setAllReports] = useState<Report[]>([]);
-  const [filteredReports, setFilteredReports] = useState<Report[]>([]);
   const [selectedReport, setSelectedReport] = useState<Report | null>(null);
-  const [radiusFilter, setRadiusFilter] = useState<number>(1000); // Default 1km (sesuai button pertama)
+  const [zoomLevel, setZoomLevel] = useState<number>(1); // Default 1km (untuk zoom map)
   const [loading, setLoading] = useState<boolean>(true);
   // const mapService = new MapService();
 
@@ -46,8 +46,215 @@ export function useMap() {
   const [mapData, setMapData] = useState<any[]>([]); // placeholder
   const [searchText, setSearchText] = useState("");
   const [location, setLocation] = useState<any>(null);
+  const [placeSuggestions, setPlaceSuggestions] = useState<any[]>([]);
+  const [isSearching, setIsSearching] = useState(false);
+  const [selectedPlaceLocation, setSelectedPlaceLocation] = useState<{latitude: number; longitude: number; name: string} | null>(null);
+  const [routeData, setRouteData] = useState<{
+    coordinates: Array<{latitude: number; longitude: number}>;
+    duration: string;
+    distance: string;
+    cost?: string;
+  } | null>(null);
   const mapService = useRef(new MapService()).current;
 
+  // Search places menggunakan Google Places Autocomplete API
+  const searchPlaces = async (query: string) => {
+    if (!query || query.length < 2) {
+      setPlaceSuggestions([]);
+      return;
+    }
+
+    try {
+      setIsSearching(true);
+      // Get API key - coba dari berbagai sumber
+      const apiKey = 
+        process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
+        Constants.expoConfig?.extra?.googleMapsApiKey ||
+        Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
+      
+      console.log("🔑 API Key check:", apiKey ? "Found" : "NOT FOUND");
+      console.log("🔑 API Key sources:", {
+        expoPublic: !!process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
+        extra: !!Constants.expoConfig?.extra?.googleMapsApiKey,
+        androidConfig: !!Constants.expoConfig?.android?.config?.googleMaps?.apiKey,
+      });
+      
+      if (!apiKey) {
+        console.error("❌ Google Maps API key not found. Please set EXPO_PUBLIC_GOOGLE_MAPS_API_KEY in .env file");
+        setPlaceSuggestions([]);
+        return;
+      }
+
+      console.log(`🌐 Calling Places API for: "${query}"`);
+      // Call Google Places Autocomplete API
+      const response = await fetch(
+        `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(query)}&key=${apiKey}&components=country:id&language=id`
+      );
+
+      const data = await response.json();
+      console.log("📡 Places API response:", data.status, data.predictions?.length || 0, "results");
+
+      if (data.status === "OK" && data.predictions) {
+        console.log(`✅ Found ${data.predictions.length} place suggestions`);
+        setPlaceSuggestions(data.predictions);
+      } else if (data.status === "REQUEST_DENIED") {
+        console.error("❌ Places API REQUEST_DENIED. Check if Places API is enabled in Google Cloud Console");
+        setPlaceSuggestions([]);
+      } else {
+        console.log("⚠️ Places API response:", data.status, data.error_message || "");
+        setPlaceSuggestions([]);
+      }
+    } catch (error) {
+      console.error("Error searching places:", error);
+      setPlaceSuggestions([]);
+    } finally {
+      setIsSearching(false);
+    }
+  };
+
+  // Get place details (lat/long) dari place_id
+  const getPlaceDetails = async (placeId: string) => {
+    try {
+      console.log("🔍 Getting place details for:", placeId);
+      // Get API key - coba dari berbagai sumber
+      const apiKey = 
+        process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
+        Constants.expoConfig?.extra?.googleMapsApiKey ||
+        Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
+      
+      if (!apiKey) {
+        console.error("❌ Google Maps API key not found");
+        return null;
+      }
+
+      const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${apiKey}&fields=geometry,name,formatted_address`;
+      console.log("🌐 Calling Places Details API...");
+      
+      const response = await fetch(url);
+      const data = await response.json();
+
+      console.log("📡 Places Details API response:", data.status);
+
+      if (data.status === "OK" && data.result) {
+        const result = {
+          name: data.result.name,
+          address: data.result.formatted_address,
+          location: {
+            latitude: data.result.geometry.location.lat,
+            longitude: data.result.geometry.location.lng,
+          },
+        };
+        console.log("✅ Place details retrieved:", result);
+        return result;
+      } else {
+        console.error("❌ Places Details API error:", data.status, data.error_message || "");
+        return null;
+      }
+    } catch (error) {
+      console.error("❌ Error getting place details:", error);
+      return null;
+    }
+  };
+
+  // Decode polyline dari Google Maps
+  const decodePolyline = (encoded: string): Array<{latitude: number; longitude: number}> => {
+    const poly = [];
+    let index = 0;
+    const len = encoded.length;
+    let lat = 0;
+    let lng = 0;
+
+    while (index < len) {
+      let b;
+      let shift = 0;
+      let result = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const dlat = ((result & 1) !== 0 ? ~(result >> 1) : (result >> 1));
+      lat += dlat;
+
+      shift = 0;
+      result = 0;
+      do {
+        b = encoded.charCodeAt(index++) - 63;
+        result |= (b & 0x1f) << shift;
+        shift += 5;
+      } while (b >= 0x20);
+      const dlng = ((result & 1) !== 0 ? ~(result >> 1) : (result >> 1));
+      lng += dlng;
+
+      poly.push({
+        latitude: lat * 1e-5,
+        longitude: lng * 1e-5,
+      });
+    }
+    return poly;
+  };
+
+  // Get directions/route dari user location ke destination
+  const getDirections = async (origin: {latitude: number; longitude: number}, destination: {latitude: number; longitude: number}) => {
+    try {
+      console.log("🗺️ Getting directions from", origin, "to", destination);
+      // Get API key
+      const apiKey = 
+        process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
+        Constants.expoConfig?.extra?.googleMapsApiKey ||
+        Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
+      
+      if (!apiKey) {
+        console.error("❌ Google Maps API key not found");
+        return null;
+      }
+
+      const originStr = `${origin.latitude},${origin.longitude}`;
+      const destinationStr = `${destination.latitude},${destination.longitude}`;
+      
+      const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${originStr}&destination=${destinationStr}&key=${apiKey}&language=id&units=metric`;
+      
+      console.log("🌐 Calling Directions API...");
+      const response = await fetch(url);
+      const data = await response.json();
+
+      console.log("📡 Directions API response:", data.status);
+
+      if (data.status === "OK" && data.routes && data.routes.length > 0) {
+        const route = data.routes[0];
+        const leg = route.legs[0];
+        
+        // Decode polyline
+        const points = decodePolyline(route.overview_polyline.points);
+        
+        // Format duration dan distance
+        const duration = leg.duration.text;
+        const distance = leg.distance.text;
+        
+        // Cek toll cost (jika ada)
+        let cost = undefined;
+        if (route.fare) {
+          cost = `IDR ${route.fare.value}`;
+        }
+        
+        const result = {
+          coordinates: points,
+          duration,
+          distance,
+          cost,
+        };
+        
+        console.log("✅ Route retrieved:", result);
+        return result;
+      } else {
+        console.error("❌ Directions API error:", data.status, data.error_message || "");
+        return null;
+      }
+    } catch (error) {
+      console.error("❌ Error getting directions:", error);
+      return null;
+    }
+  };
   const [isAdmin, setIsAdmin] = useState(false);
 
    const checkIsAdmin = async () => {
@@ -84,7 +291,27 @@ export function useMap() {
   //update search
   const onSearchChange = (text: string) => {
     setSearchText(text);
+    // Clear marker ungu dan route jika search text dihapus
+    if (text.trim().length === 0) {
+      setSelectedPlaceLocation(null);
+      setRouteData(null);
+    }
   };
+
+  // search dengan useEffect
+  useEffect(() => {
+    if (searchText.length < 2) {
+      setPlaceSuggestions([]);
+      return;
+    }
+
+    console.log(`🔍 Searching for: "${searchText}"`);
+    const timeoutId = setTimeout(() => {
+      searchPlaces(searchText);
+    }, 300);
+
+    return () => clearTimeout(timeoutId);
+  }, [searchText]);
 
   //biar reset terus ke tab home
   const resetActiveTab = () => setActiveTab("home");
@@ -146,33 +373,11 @@ export function useMap() {
   };
 
 
-  // Filter reports berdasarkan radius dari user location
-  useEffect(() => {
-    if (!location || allReports.length === 0) {
-      if (filteredReports.length !== 0) setFilteredReports([]);
-      return;
-    }
-
-    const filtered = allReports.filter((report) => {
-      const distance = calculateDistance(
-        location.latitude,
-        location.longitude,
-        report.location.latitude,
-        report.location.longitude
-      );
-      return distance <= radiusFilter;
-    });
-
-    const isSame =
-      filtered.length === filteredReports.length &&
-      filtered.every(r => filteredReports.some(fr => fr.id === r.id));
-
-
-    if (!isSame) {
-      console.log(`🔍 Filtered ${filtered.length} reports from ${allReports.length} total (radius: ${radiusFilter}m)`);
-      setFilteredReports(filtered);
-    }
-  }, [location, allReports, radiusFilter]);
+  // Function untuk convert km ke latitudeDelta/longitudeDelta untuk zoom
+  // 1 degree ≈ 111km, jadi untuk radius X km: delta = (X * 2) / 111
+  const getZoomDelta = (km: number): number => {
+    return (km * 2) / 111; // * 2 karena radius, jadi diameter
+  };
 
 
   // Load location dan reports saat component mount
@@ -200,16 +405,27 @@ export function useMap() {
     activeTab,
     onTabPress,
     searchText,
+    setSearchText,
     onSearchChange,
     resetActiveTab,
     location,
-    filteredReports,
+    allReports, // Tampilkan semua reports, tidak di-filter
     selectedReport,
     setSelectedReport,
-    radiusFilter,
-    setRadiusFilter,
+    zoomLevel,
+    setZoomLevel,
+    getZoomDelta,
     loading,
     fetchReports, // Export function untuk refresh data
+    placeSuggestions,
+    setPlaceSuggestions,
+    getPlaceDetails,
+    isSearching,
+    selectedPlaceLocation,
+    setSelectedPlaceLocation,
+    routeData,
+    setRouteData,
+    getDirections,
     isAdmin
   };
 }

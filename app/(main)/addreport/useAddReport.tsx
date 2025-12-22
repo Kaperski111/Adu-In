@@ -103,20 +103,37 @@ export function useAddReport() {
       const user = JSON.parse(storedUser);
       const userId = user?.id;
 
-      // Fetch username dari database
-      const { data: userData, error: userError } = await supabase
-        .from("users")
-        .select("username")
-        .eq("id", userId)
-        .single();
+      // Ambil username dari AsyncStorage (lebih cepat, sudah di-set saat login)
+      // Jika tidak ada, baru fetch dari database sebagai fallback
+      let username: string | null = await AsyncStorage.getItem("userUsername");
+      
+      if (!username) {
+        // Fallback: fetch dari database jika tidak ada di AsyncStorage
+        const { data: userData, error: userError } = await supabase
+          .from("users")
+          .select("username")
+          .eq("id", userId)
+          .single();
 
-      if (userError || !userData) {
-        Alert.alert("Error", "Gagal mengambil data pengguna. Silakan coba lagi.");
+        if (userError || !userData || !userData.username) {
+          Alert.alert("Error", "Gagal mengambil data pengguna. Silakan coba lagi.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        username = userData.username;
+        // Simpan untuk next time
+        if (username) {
+          await AsyncStorage.setItem("userUsername", username);
+        }
+      }
+
+      // Pastikan username tidak null sebelum digunakan
+      if (!username) {
+        Alert.alert("Error", "Username tidak ditemukan. Silakan login ulang.");
         setIsSubmitting(false);
         return;
       }
-
-      const username = userData.username;
 
       // Upload foto ke Supabase Storage
       if (!imageUri) {
@@ -188,6 +205,13 @@ export function useAddReport() {
       }
 
       // 5. Insert report ke database
+      // Generate timestamp dengan timezone WIB (GMT+7)
+      // Convert current time ke WIB (Asia/Jakarta)
+      const now = new Date();
+      // Get WIB time: UTC + 7 hours
+      const wibTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+      const tanggalWIB = wibTime.toISOString();
+
       const reportData: CreateReportInput = {
         namaPelapor: username,
         judul: judul.trim(),
@@ -210,6 +234,7 @@ export function useAddReport() {
         deskripsi: reportData.deskripsi,
         image_url: reportData.imageUrl,
         status: "PENDING",
+        tanggal: tanggalWIB,
       });
 
       if (error) {

@@ -102,6 +102,7 @@ export function useProfile() {
             await supabase.auth.signOut();
 
             await AsyncStorage.removeItem("currentUser");
+            await AsyncStorage.removeItem("userUsername"); // Clear username juga
 
             alert("Logout berhasil");
 

@@ -55,6 +55,13 @@ export function useMap() {
     distance: string;
     cost?: string;
   } | null>(null);
+  const [currentRegion, setCurrentRegion] = useState<{
+    latitude: number;
+    longitude: number;
+    latitudeDelta: number;
+    longitudeDelta: number;
+  } | null>(null);
+  const [isUserLocationVisible, setIsUserLocationVisible] = useState<boolean>(true);
   const mapService = useRef(new MapService()).current;
 
   // Search places menggunakan Google Places Autocomplete API
@@ -331,7 +338,6 @@ export function useMap() {
           status: report.status,
         }));
 
-      console.log(`Valid reports: ${reports.length} (filtered from ${data?.length || 0} total)`);
 
       // 🛑 Stop looping: hanya update jika ada perubahan
       const same =
@@ -354,6 +360,58 @@ export function useMap() {
   // 1 degree ≈ 111km, jadi untuk radius X km: delta = (X * 2) / 111
   const getZoomDelta = (km: number): number => {
     return (km * 2) / 111; // * 2 karena radius, jadi diameter
+  };
+
+  // Function untuk cek apakah user location masih terlihat di current region
+  const checkUserLocationVisibility = (
+    userLocation: {latitude: number; longitude: number} | null,
+    region: {latitude: number; longitude: number; latitudeDelta: number; longitudeDelta: number} | null
+  ): boolean => {
+    if (!userLocation || !region) {
+      return true; // Default visible jika belum ada data
+    }
+
+    const latMin = region.latitude - region.latitudeDelta / 2;
+    const latMax = region.latitude + region.latitudeDelta / 2;
+    const lngMin = region.longitude - region.longitudeDelta / 2;
+    const lngMax = region.longitude + region.longitudeDelta / 2;
+
+    const isVisible = 
+      userLocation.latitude >= latMin &&
+      userLocation.latitude <= latMax &&
+      userLocation.longitude >= lngMin &&
+      userLocation.longitude <= lngMax;
+
+    return isVisible;
+  };
+
+  // Handler untuk region change (saat user pan/zoom map)
+  const handleRegionChangeComplete = (region: {
+    latitude: number;
+    longitude: number;
+    latitudeDelta: number;
+    longitudeDelta: number;
+  }) => {
+    setCurrentRegion(region);
+    const isVisible = checkUserLocationVisibility(location, region);
+    setIsUserLocationVisible(isVisible);
+  };
+
+  // Function untuk zoom kembali ke user location
+  const zoomToUserLocation = (mapRef: any, currentZoomLevel: number) => {
+    if (location && mapRef?.current) {
+      const delta = getZoomDelta(currentZoomLevel || 1);
+      mapRef.current.animateToRegion({
+        latitude: location.latitude,
+        longitude: location.longitude,
+        latitudeDelta: delta,
+        longitudeDelta: delta,
+      }, 1000);
+      // Set visible setelah zoom selesai
+      setTimeout(() => {
+        setIsUserLocationVisible(true);
+      }, 1100);
+    }
   };
 
 
@@ -403,6 +461,9 @@ export function useMap() {
     routeData,
     setRouteData,
     getDirections,
-    isAdmin
+    isAdmin,
+    isUserLocationVisible,
+    handleRegionChangeComplete,
+    zoomToUserLocation
   };
 }

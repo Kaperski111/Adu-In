@@ -17,12 +17,10 @@ export default function AddReportPage() {
   const router = useRouter();
   const {
     imageUri,
-    namaPelapor,
     judul,
     deskripsi,
     takePhoto,
     retakePhoto,
-    setNamaPelapor,
     setJudul,
     setDeskripsi,
     handleSubmit,
@@ -73,15 +71,6 @@ export default function AddReportPage() {
               </TouchableOpacity>
             )}
           </View>
-
-          {/* Nama Pelapor Input */}
-          <TextInput
-            placeholder="Nama Pelapor..."
-            placeholderTextColor="#9CA3AF"
-            style={styles.input}
-            value={namaPelapor}
-            onChangeText={setNamaPelapor}
-          />
 
           {/* Judul Input */}
           <TextInput

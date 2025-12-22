@@ -140,6 +140,9 @@ export function useEditProfile() {
 
             if (error) {
                 console.log("Failed to update:", error);
+            } else {
+                // Update username di AsyncStorage jika username berubah
+                await AsyncStorage.setItem("userUsername", updateData.username);
             }
 
             router.push("/(main)/profile/page");

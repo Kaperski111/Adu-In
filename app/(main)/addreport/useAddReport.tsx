@@ -10,7 +10,6 @@ import { Alert } from "react-native";
 export function useAddReport() {
   const router = useRouter();
   const [imageUri, setImageUri] = useState<string | null>(null);
-  const [namaPelapor, setNamaPelapor] = useState<string>("");
   const [judul, setJudul] = useState<string>("");
   const [deskripsi, setDeskripsi] = useState<string>("");
   const [isSubmitting, setIsSubmitting] = useState<boolean>(false);
@@ -20,7 +19,6 @@ export function useAddReport() {
   // Form validation: button enabled jika semua field terisi
   const isFormValid = !!(
     imageUri && 
-    namaPelapor.trim() && 
     judul.trim() &&
     deskripsi.trim()
   );
@@ -93,7 +91,7 @@ export function useAddReport() {
         // Continue tanpa alamat jika reverse geocode gagal
       }
 
-      // Get current user (nanti dipake untuk upload image)
+      // Get current user (nanti dipake untuk upload image dan username)
       const storedUser = await AsyncStorage.getItem("currentUser");
       if (!storedUser) {
         Alert.alert("Error", "Silakan login terlebih dahulu");
@@ -104,6 +102,38 @@ export function useAddReport() {
 
       const user = JSON.parse(storedUser);
       const userId = user?.id;
+
+      // Ambil username dari AsyncStorage (lebih cepat, sudah di-set saat login)
+      // Jika tidak ada, baru fetch dari database sebagai fallback
+      let username: string | null = await AsyncStorage.getItem("userUsername");
+      
+      if (!username) {
+        // Fallback: fetch dari database jika tidak ada di AsyncStorage
+        const { data: userData, error: userError } = await supabase
+          .from("users")
+          .select("username")
+          .eq("id", userId)
+          .single();
+
+        if (userError || !userData || !userData.username) {
+          Alert.alert("Error", "Gagal mengambil data pengguna. Silakan coba lagi.");
+          setIsSubmitting(false);
+          return;
+        }
+
+        username = userData.username;
+        // Simpan untuk next time
+        if (username) {
+          await AsyncStorage.setItem("userUsername", username);
+        }
+      }
+
+      // Pastikan username tidak null sebelum digunakan
+      if (!username) {
+        Alert.alert("Error", "Username tidak ditemukan. Silakan login ulang.");
+        setIsSubmitting(false);
+        return;
+      }
 
       // Upload foto ke Supabase Storage
       if (!imageUri) {
@@ -175,8 +205,15 @@ export function useAddReport() {
       }
 
       // 5. Insert report ke database
+      // Generate timestamp dengan timezone WIB (GMT+7)
+      // Convert current time ke WIB (Asia/Jakarta)
+      const now = new Date();
+      // Get WIB time: UTC + 7 hours
+      const wibTime = new Date(now.getTime() + (7 * 60 * 60 * 1000));
+      const tanggalWIB = wibTime.toISOString();
+
       const reportData: CreateReportInput = {
-        namaPelapor: namaPelapor.trim(),
+        namaPelapor: username,
         judul: judul.trim(),
         deskripsi: deskripsi.trim(),
         imageUrl,
@@ -189,7 +226,7 @@ export function useAddReport() {
 
       const { error } = await supabase.from("reports").insert({
         user_id: userId,
-        nama_pelapor: reportData.namaPelapor,
+        nama_pelapor: username,
         judul: reportData.judul,
         latitude: reportData.location.latitude,
         longitude: reportData.location.longitude,
@@ -197,6 +234,7 @@ export function useAddReport() {
         deskripsi: reportData.deskripsi,
         image_url: reportData.imageUrl,
         status: "PENDING",
+        tanggal: tanggalWIB,
       });
 
       if (error) {
@@ -226,12 +264,10 @@ export function useAddReport() {
 
   return {
     imageUri,
-    namaPelapor,
     judul,
     deskripsi,
     takePhoto,
     retakePhoto,
-    setNamaPelapor,
     setJudul,
     setDeskripsi,
     handleSubmit,

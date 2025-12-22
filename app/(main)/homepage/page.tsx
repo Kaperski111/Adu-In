@@ -36,7 +36,10 @@ export default function HomePage() {
     routeData,
     setRouteData,
     getDirections,
-    isAdmin
+    isAdmin,
+    isUserLocationVisible,
+    handleRegionChangeComplete,
+    zoomToUserLocation
   } = useMap();
 
   const mapRef = useRef<MapView>(null);
@@ -51,9 +54,10 @@ export default function HomePage() {
     }, [fetchReports, resetActiveTab])
   );
 
-  // Zoom ke user location saat location sudah didapat atau zoom level berubah
+  // Zoom ke user location hanya saat initial load (location pertama kali didapat)
+  const hasInitialized = React.useRef(false);
   React.useEffect(() => {
-    if (location && mapRef.current) {
+    if (location && mapRef.current && !hasInitialized.current) {
       const delta = getZoomDelta(zoomLevel);
       mapRef.current.animateToRegion({
         latitude: location.latitude,
@@ -61,6 +65,7 @@ export default function HomePage() {
         latitudeDelta: delta,
         longitudeDelta: delta,
       }, 1000);
+      hasInitialized.current = true;
     }
   }, [location, zoomLevel, getZoomDelta]);
 
@@ -165,6 +170,7 @@ export default function HomePage() {
           }
           showsUserLocation={true}
           showsMyLocationButton={false}
+          onRegionChangeComplete={handleRegionChangeComplete}
         >
           {/* User location circle (biru) */}
           {location && (
@@ -291,6 +297,10 @@ export default function HomePage() {
                       latitudeDelta: delta,
                       longitudeDelta: delta,
                     }, 1000);
+                    // Set visible setelah zoom selesai
+                    setTimeout(() => {
+                      // Visibility akan di-update via handleRegionChangeComplete
+                    }, 1100);
                   }
                 }}
               >
@@ -374,20 +384,11 @@ export default function HomePage() {
         )}
 
         {/* Lokasi Saya Button - di kanan, untuk zoom kembali ke user location */}
-        {location && (
+        {/* Hanya muncul jika user location tidak terlihat di map */}
+        {location && !isUserLocationVisible && (
           <TouchableOpacity
             style={styles.myLocationButton}
-            onPress={() => {
-              if (location && mapRef.current) {
-                const delta = getZoomDelta(zoomLevel || 1);
-                mapRef.current.animateToRegion({
-                  latitude: location.latitude,
-                  longitude: location.longitude,
-                  latitudeDelta: delta,
-                  longitudeDelta: delta,
-                }, 1000);
-              }
-            }}
+            onPress={() => zoomToUserLocation(mapRef, zoomLevel)}
             activeOpacity={0.8}
           >
             <Text style={styles.myLocationButtonText}>Lokasi saya</Text>

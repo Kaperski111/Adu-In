@@ -42,6 +42,23 @@ export const useLogin = () => {
 
             await AsyncStorage.setItem("currentUser", JSON.stringify(user));
 
+            // Fetch username dan simpan di AsyncStorage untuk optimasi
+            // Jadi tidak perlu query lagi setiap kali buat laporan
+            try {
+                const { data: userData, error: userError } = await supabase
+                    .from("users")
+                    .select("username")
+                    .eq("id", user.id)
+                    .single();
+
+                if (!userError && userData) {
+                    await AsyncStorage.setItem("userUsername", userData.username);
+                }
+            } catch (err) {
+                console.log("Error fetching username on login:", err);
+                // Continue even if username fetch fails
+            }
+
             router.replace("/(main)/homepage/page");
 
         } catch (err: any) {

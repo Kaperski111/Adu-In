@@ -71,13 +71,7 @@ export function useMap() {
         process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
         Constants.expoConfig?.extra?.googleMapsApiKey ||
         Constants.expoConfig?.android?.config?.googleMaps?.apiKey;
-      
-      console.log("🔑 API Key check:", apiKey ? "Found" : "NOT FOUND");
-      console.log("🔑 API Key sources:", {
-        expoPublic: !!process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY,
-        extra: !!Constants.expoConfig?.extra?.googleMapsApiKey,
-        androidConfig: !!Constants.expoConfig?.android?.config?.googleMaps?.apiKey,
-      });
+
       
       if (!apiKey) {
         console.error("❌ Google Maps API key not found. Please set EXPO_PUBLIC_GOOGLE_MAPS_API_KEY in .env file");
@@ -85,23 +79,18 @@ export function useMap() {
         return;
       }
 
-      console.log(`🌐 Calling Places API for: "${query}"`);
       // Call Google Places Autocomplete API
       const response = await fetch(
         `https://maps.googleapis.com/maps/api/place/autocomplete/json?input=${encodeURIComponent(query)}&key=${apiKey}&components=country:id&language=id`
       );
 
       const data = await response.json();
-      console.log("📡 Places API response:", data.status, data.predictions?.length || 0, "results");
 
       if (data.status === "OK" && data.predictions) {
-        console.log(`✅ Found ${data.predictions.length} place suggestions`);
         setPlaceSuggestions(data.predictions);
       } else if (data.status === "REQUEST_DENIED") {
-        console.error("❌ Places API REQUEST_DENIED. Check if Places API is enabled in Google Cloud Console");
         setPlaceSuggestions([]);
       } else {
-        console.log("⚠️ Places API response:", data.status, data.error_message || "");
         setPlaceSuggestions([]);
       }
     } catch (error) {
@@ -115,7 +104,6 @@ export function useMap() {
   // Get place details (lat/long) dari place_id
   const getPlaceDetails = async (placeId: string) => {
     try {
-      console.log("🔍 Getting place details for:", placeId);
       // Get API key - coba dari berbagai sumber
       const apiKey = 
         process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
@@ -128,12 +116,9 @@ export function useMap() {
       }
 
       const url = `https://maps.googleapis.com/maps/api/place/details/json?place_id=${placeId}&key=${apiKey}&fields=geometry,name,formatted_address`;
-      console.log("🌐 Calling Places Details API...");
       
       const response = await fetch(url);
       const data = await response.json();
-
-      console.log("📡 Places Details API response:", data.status);
 
       if (data.status === "OK" && data.result) {
         const result = {
@@ -144,7 +129,6 @@ export function useMap() {
             longitude: data.result.geometry.location.lng,
           },
         };
-        console.log("✅ Place details retrieved:", result);
         return result;
       } else {
         console.error("❌ Places Details API error:", data.status, data.error_message || "");
@@ -197,7 +181,6 @@ export function useMap() {
   // Get directions/route dari user location ke destination
   const getDirections = async (origin: {latitude: number; longitude: number}, destination: {latitude: number; longitude: number}) => {
     try {
-      console.log("🗺️ Getting directions from", origin, "to", destination);
       // Get API key
       const apiKey = 
         process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY ||
@@ -214,11 +197,8 @@ export function useMap() {
       
       const url = `https://maps.googleapis.com/maps/api/directions/json?origin=${originStr}&destination=${destinationStr}&key=${apiKey}&language=id&units=metric`;
       
-      console.log("🌐 Calling Directions API...");
       const response = await fetch(url);
       const data = await response.json();
-
-      console.log("📡 Directions API response:", data.status);
 
       if (data.status === "OK" && data.routes && data.routes.length > 0) {
         const route = data.routes[0];
@@ -305,7 +285,6 @@ export function useMap() {
       return;
     }
 
-    console.log(`🔍 Searching for: "${searchText}"`);
     const timeoutId = setTimeout(() => {
       searchPlaces(searchText);
     }, 300);
@@ -328,8 +307,6 @@ export function useMap() {
         console.error("Error fetching reports:", error);
         return;
       }
-
-      console.log(`Fetched ${data?.length || 0} reports from database`);
 
       // Transform data
       const reports: Report[] = (data || [])

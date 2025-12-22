@@ -6,6 +6,7 @@ import historyIcon from "../../assets/images/historyIcon.png";
 import homeIcon from "../../assets/images/homeIcon.png";
 import underlineIcon from "../../assets/images/underlineIcon.png";
 import userIcon from "../../assets/images/userIcon.png";
+import userAdminIcon from "../../assets/images/userAdminIcon.png";
 
 type BottomNavBarProps = {
   activeTab: TabType;
@@ -79,7 +80,7 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
             }
           }}
         >
-          <Image source={userIcon} style={styles.icon} />
+          <Image source={userAdminIcon} style={styles.icon} />
           {activeTab === "update" && <Image source={underlineIcon} style={styles.underline} />}
         </TouchableOpacity>
 

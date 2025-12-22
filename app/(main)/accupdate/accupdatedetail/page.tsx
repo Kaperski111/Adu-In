@@ -59,15 +59,12 @@ export default function ReportDetail() {
                         <View style={{ width: 24 }} />  
                     </View>
 
-                    {/* IMAGE */}
                     <View>
-                        {/* Gambar Lama */}
                         <View>
                             <Text style={styles.label}>Gambar Lama</Text>
                             <Image source={{ uri: laporan.imageUrlLama }} style={styles.bgImage} />
                         </View>
 
-                        {/* Gambar Baru */}
                         <View>
                             <Text style={styles.label}>Gambar Baru</Text>
                             <Image source={{ uri: laporan.imageUrlBaru }} style={styles.bgImage} />
@@ -211,6 +208,7 @@ const styles = StyleSheet.create({
         height: 285,
         borderRadius: 14,
         borderWidth: 2,
+        marginBottom: 20,
         borderColor: "#fff",
         resizeMode: "cover"
     },
@@ -302,7 +300,7 @@ const styles = StyleSheet.create({
     label: {
         fontSize: 14,
         fontWeight: "600",
-        color: "#000",
+        color: "#fff",
         marginBottom: 6,
         marginLeft: 6,
     },

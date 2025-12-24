@@ -19,7 +19,8 @@ export function useChangePassword() {
     ); 
     
     const [loading, setLoading] = useState(true);
-    const [currPassword, setCurrPassword] = useState<string>(""); 
+    const [currPassword, setCurrPassword] = useState<string>("");
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
     
     const loadUser = async () => { 
         try { 
@@ -94,7 +95,7 @@ export function useChangePassword() {
 
             await AsyncStorage.removeItem("currentUser");
             await supabase.auth.signOut();
-
+            setShowSuccessModal(true);
             router.replace("/(auth)/(login)/page");
         } catch (err) {
             console.error("Update failed:", err);
@@ -106,6 +107,10 @@ export function useChangePassword() {
 
     const backToProfile = () => router.push("/(main)/profile/page");
 
+    const handleCloseModal = () => {
+        setShowSuccessModal(false);
+    };
+
     useEffect(() => { 
         loadUser(); 
     }, []); 
@@ -114,6 +119,8 @@ export function useChangePassword() {
         control, 
         loading, 
         backToProfile,
-        resolveUpdate 
+        resolveUpdate,
+        showSuccessModal, 
+        handleCloseModal
     }; 
 }

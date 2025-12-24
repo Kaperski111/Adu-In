@@ -1,3 +1,5 @@
+import SameReportFailModal from "@/components/ui/sameReportFailModal";
+import SuccessModal from "@/components/ui/successModal";
 import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -13,6 +15,10 @@ export default function SignupPage() {
     errors,
     handleSubmit,
     handleSignup,
+    showSuccessModal,
+    handleCloseModal,
+    showSameReportModal,
+    handleCloseSameReportModal,
   } = useSignup();
 
   return (
@@ -92,6 +98,18 @@ export default function SignupPage() {
         </TouchableOpacity>
 
       </View>
+
+      <SuccessModal
+        visible={showSuccessModal}
+        message="Perubahan berhasil disimpan dan menunggu persetujuan."
+        onClose={handleCloseModal}
+      />
+      
+      <SameReportFailModal
+        visible={showSameReportModal}
+        message="Sudah ada perubahan yang sama dan masih menunggu persetujuan."
+        onClose={handleCloseSameReportModal}
+      />
     </>
   );
 }

@@ -1,3 +1,5 @@
+import SameReportFailModal from "@/components/ui/sameReportFailModal";
+import SuccessModal from "@/components/ui/successModal";
 import { Picker } from "@react-native-picker/picker";
 import { Stack, router } from "expo-router";
 import React from "react";
@@ -27,6 +29,10 @@ export default function ReportDetail() {
         takePhoto,
         updateReport,
         cancelEdit,
+        showSuccessModal,
+        handleCloseModal,
+        showSameReportModal,
+        handleCloseSameReportModal,
     } = useReportDetail();
 
 
@@ -162,6 +168,18 @@ export default function ReportDetail() {
                     )}
                 </View>
             </ScrollView>
+
+            <SuccessModal
+                visible={showSuccessModal}
+                message="Perubahan berhasil disimpan dan menunggu persetujuan."
+                onClose={handleCloseModal}
+            />
+
+            <SameReportFailModal
+                visible={showSameReportModal}
+                message="Sudah ada perubahan yang sama dan masih menunggu persetujuan."
+                onClose={handleCloseSameReportModal}
+            />
         </>
     );
 }

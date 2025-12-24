@@ -3,6 +3,7 @@ import { supabase } from "@/lib/supabase";
 import { SignupInput, signupSchema } from "@/schema/signup-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 export const useSignup = () => {
@@ -22,6 +23,8 @@ export const useSignup = () => {
         confirm: ""
       },
   });
+  const [showSuccessModal, setShowSuccessModal] = useState(false);
+  const [showSameReportModal, setShowSameReportModal] = useState(false);
 
   const email = watch("email");
   const username = watch("username");
@@ -76,14 +79,23 @@ export const useSignup = () => {
           return;
         }
 
-        alert("Account berhasil dibuat!");
+        setShowSuccessModal(true);
 
         router.replace("/(auth)/(login)/page");
     } catch (err){
-      console.log("Firebase Error: ", err);
-      alert("Failed to create account");
+      console.log("Supabase Error: ", err);
+      setShowSameReportModal(true);
     }
   };
+
+  const handleCloseModal = () => {
+    setShowSuccessModal(false);
+  };
+
+  const handleCloseSameReportModal = () => {
+    setShowSameReportModal(false);
+  };
+
 
   return {
     control,
@@ -95,5 +107,9 @@ export const useSignup = () => {
     password,
     confirm,
     setValue,
+    showSuccessModal,
+    handleCloseModal,
+    showSameReportModal,
+    handleCloseSameReportModal,
   };
 };

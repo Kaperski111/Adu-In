@@ -3,6 +3,7 @@ import { LoginInput, loginSchema } from "@/schema/login-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
+import { useState } from "react";
 import { useForm } from "react-hook-form";
 
 export const useLogin = () => {
@@ -21,6 +22,10 @@ export const useLogin = () => {
         password: "",
         },
     });
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+      const [showSameReportModal, setShowSameReportModal] = useState(false);
+      const [failMessage, setFailMessage] = useState<string>("");
+
 
     const validateLogin = async (data: LoginInput) => {
         try {
@@ -31,7 +36,8 @@ export const useLogin = () => {
             });
 
             if (error) {
-                alert("Email or Password is incorrect");
+                setFailMessage("Email or Password is incorrect");
+                setShowSameReportModal(true);
                 return;
             }
 
@@ -42,8 +48,6 @@ export const useLogin = () => {
 
             await AsyncStorage.setItem("currentUser", JSON.stringify(user));
 
-            // Fetch username dan simpan di AsyncStorage untuk optimasi
-            // Jadi tidak perlu query lagi setiap kali buat laporan
             try {
                 const { data: userData, error: userError } = await supabase
                     .from("users")
@@ -56,22 +60,35 @@ export const useLogin = () => {
                 }
             } catch (err) {
                 console.log("Error fetching username on login:", err);
-                // Continue even if username fetch fails
             }
 
             router.replace("/(main)/homepage/page");
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);
-            alert("Login failed");
+            setFailMessage("Login failed");
+            setShowSameReportModal(true);
         }
     }
+
+    const handleCloseModal = () => {
+        setShowSuccessModal(false);
+    };
+
+    const handleCloseSameReportModal = () => {
+        setShowSameReportModal(false);
+    };
 
     return{
         validateLogin,
         control,
         handleSubmit,
         setValue,
-        errors
+        errors,
+        showSuccessModal,
+        showSameReportModal,
+        failMessage,
+        handleCloseModal,
+        handleCloseSameReportModal
     };
 }

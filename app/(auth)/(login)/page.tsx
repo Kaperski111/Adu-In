@@ -1,3 +1,5 @@
+import SameReportFailModal from "@/components/ui/sameReportFailModal";
+import SuccessModal from "@/components/ui/successModal";
 import { Stack, useRouter } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -9,7 +11,12 @@ export default function LoginPage() {
     control, 
     handleSubmit, 
     errors, 
-    validateLogin 
+    validateLogin,
+    showSuccessModal,
+    showSameReportModal,
+    failMessage,
+    handleCloseModal,
+    handleCloseSameReportModal 
   } = useLogin();
 
   return (
@@ -60,6 +67,17 @@ export default function LoginPage() {
         <Text style={styles.signupText}>Buat Akun Baru</Text>
       </TouchableOpacity>
     </View>
+    <SuccessModal
+            visible={showSuccessModal}
+            message="Perubahan berhasil disimpan dan menunggu persetujuan."
+            onClose={handleCloseModal}
+          />
+          
+          <SameReportFailModal
+            visible={showSameReportModal}
+            message={failMessage}
+            onClose={handleCloseSameReportModal}
+          />
     </>
   );
 }

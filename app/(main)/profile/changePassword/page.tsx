@@ -1,3 +1,4 @@
+import SuccessModal from "@/components/ui/successModal";
 import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
@@ -9,7 +10,9 @@ export default function ChangePasswordPage() {
         control,
         loading,
         backToProfile,
-        resolveUpdate
+        resolveUpdate,
+        showSuccessModal, 
+        handleCloseModal
     } = useChangePassword();
 
     // if (loading) return <Text>Loading...</Text>;
@@ -70,6 +73,11 @@ export default function ChangePasswordPage() {
                 </View>
 
             </View>
+            <SuccessModal
+                      visible={showSuccessModal}
+                      message="Perubahan password berhasil disimpan."
+                      onClose={handleCloseModal}
+                    />
         </>
     );
 }

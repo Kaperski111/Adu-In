@@ -10,6 +10,8 @@ export default function useReportDetail() {
     const [loading, setLoading] = useState(true);
     const [uploadingImage, setUploadingImage] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showSameReportModal, setShowSameReportModal] = useState(false);
 
     const [form, setForm] = useState<UpdateReportInput>({
         namaPelapor: "",
@@ -129,7 +131,7 @@ export default function useReportDetail() {
         }
 
         if (existingUpdate) {
-            alert("Sudah ada update yang sama menunggu konfirmasi!");
+            setShowSameReportModal(true);
             return;
         }
 
@@ -147,7 +149,7 @@ export default function useReportDetail() {
 
         if (error) return;
 
-        alert("Perubahan berhasil disimpan, menunggu approval.");
+        setShowSuccessModal(true);
         setIsEditing(false);
         fetchReport();
     };
@@ -162,6 +164,14 @@ export default function useReportDetail() {
             status: laporan.status,
             imageUrl: laporan.imageUrl,
         });
+    };
+
+    const handleCloseModal = () => {
+        setShowSuccessModal(false);
+    };
+
+    const handleCloseSameReportModal = () => {
+        setShowSameReportModal(false);
     };
 
     useEffect(() => {
@@ -179,5 +189,9 @@ export default function useReportDetail() {
         takePhoto,
         updateReport,
         cancelEdit,
+        showSuccessModal,
+        handleCloseModal,
+        showSameReportModal,
+        handleCloseSameReportModal,
     };
 }

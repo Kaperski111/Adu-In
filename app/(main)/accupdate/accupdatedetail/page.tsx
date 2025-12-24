@@ -1,3 +1,4 @@
+import SuccessModal from "@/components/ui/successModal";
 import { Picker } from "@react-native-picker/picker";
 import { Stack, router } from "expo-router";
 import React from "react";
@@ -20,7 +21,10 @@ export default function ReportDetail() {
         form,
         acceptReport,
         rejectReport,
-        setForm
+        setForm,
+        handleCloseModal,
+        showSuccessModal,
+        successMessage
     } = useReportDetail();
 
 
@@ -74,11 +78,9 @@ export default function ReportDetail() {
 
                 </View>
 
-                {/* CARD */}
                 <View style={styles.card}>
                     <Text style={styles.laporanTitle}>{laporan.judul}</Text>
 
-                    {/* Status Laporan Lama*/}
                     <Text style={styles.label}>Status Laporan Lama</Text>
                     <View
                         style={[styles.dropdown]}
@@ -94,7 +96,6 @@ export default function ReportDetail() {
                         </Picker>
                     </View>
 
-                    {/* Status Laporan Baru*/}
                     <Text style={styles.label}>Status Laporan Baru</Text>
                     <View
                         style={[styles.dropdown]}
@@ -110,17 +111,14 @@ export default function ReportDetail() {
                         </Picker>
                     </View>
 
-                    {/* Nama Pelapor */}
                     <Text style={styles.label}>Nama Pelapor</Text>
                     <TextInput
                         style={[styles.input]}
                         value={form.namaPelapor}
                         editable={false}
                         pointerEvents="none"
-                    // onChangeText={(t) => setForm({ ...form, namaPelapor: t })}
                     />
 
-                    {/* Alamat */}
                     <Text style={styles.label}>Lokasi Kejadian</Text>
                     <TextInput
                         style={[styles.alamat]}
@@ -130,7 +128,6 @@ export default function ReportDetail() {
                         pointerEvents="none"
                     />
 
-                    {/* Dibuat Pada */}
                     <Text style={styles.label}>Dibuat Pada</Text>
                     <TextInput
                         style={[styles.input]}
@@ -138,7 +135,6 @@ export default function ReportDetail() {
                         value={formatDateTime(laporan.tanggal)}
                     />
 
-                    {/* Deskripsi */}
                     <Text style={styles.label}>Deskripsi Laporan</Text>
                     <TextInput
                         style={[styles.description]}
@@ -148,7 +144,6 @@ export default function ReportDetail() {
                         pointerEvents="none"
                     />
 
-                    {/* Tombol Simpan */}
                     <TouchableOpacity style={styles.updateBtn} onPress={acceptReport}>
                         <Text style={styles.buttonText}>Perbarui</Text>
                     </TouchableOpacity>
@@ -158,6 +153,12 @@ export default function ReportDetail() {
                     </TouchableOpacity>
                 </View>
             </ScrollView>
+
+            <SuccessModal
+                visible={showSuccessModal}
+                message={successMessage}
+                onClose={handleCloseModal}
+            />
         </>
     );
 }

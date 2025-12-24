@@ -8,7 +8,9 @@ import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
 export function useEditProfile() { 
-    const router = useRouter(); 
+    const router = useRouter();
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [showSameReportModal, setShowSameReportModal] = useState(false); 
     const { 
         control, 
         setValue,
@@ -125,7 +127,6 @@ export function useEditProfile() {
                 username: getValues("username"),
             };
 
-            // Upload ONLY if user picked a new image
             if (imageFile) {
                 const imageUrl = await uploadImageToSupabase(imageFile, userId);
                 if(imageUrl){
@@ -139,9 +140,10 @@ export function useEditProfile() {
                 .eq("id", userId);
 
             if (error) {
+                setShowSameReportModal(true)
                 console.log("Failed to update:", error);
             } else {
-                // Update username di AsyncStorage jika username berubah
+                setShowSuccessModal(true);
                 await AsyncStorage.setItem("userUsername", updateData.username);
             }
 
@@ -156,6 +158,14 @@ export function useEditProfile() {
 
     const backToMain = () => router.push("/(main)/profile/page");
 
+    const handleCloseModal = () => {
+        setShowSuccessModal(false);
+    };
+
+    const handleCloseSameReportModal = () => {
+        setShowSameReportModal(false);
+    };
+
     useEffect(() => { 
         loadUser(); 
     }, []); 
@@ -165,6 +175,10 @@ export function useEditProfile() {
         loading, 
         backToMain,
         pickImage,
-        resolveUpdate 
+        resolveUpdate,
+        showSuccessModal,
+        handleCloseModal,
+        showSameReportModal,
+        handleCloseSameReportModal,
     }; 
 }

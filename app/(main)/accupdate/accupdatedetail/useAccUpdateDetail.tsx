@@ -7,6 +7,8 @@ export default function useReportDetail() {
     const { id } = useLocalSearchParams();
     const [laporan, setLaporan] = useState<AccUpdateReport | null>(null);
     const [loading, setLoading] = useState<boolean>(true);
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
+    const [successMessage, setSuccessMessage] = useState<string>("");
     const [form, setForm] = useState<AccUpdateReportInput>({
         namaPelapor: "",
         judul: "",
@@ -135,7 +137,8 @@ export default function useReportDetail() {
         }
 
         setLoading(false);
-        alert("Update Laporan Telah Disetujui");
+        setSuccessMessage("Update Laporan Telah Disetujui");
+        setShowSuccessModal(true);
         router.back();
     };
 
@@ -157,9 +160,14 @@ export default function useReportDetail() {
 
         setLoading(false);
 
-        alert("Update Laporan Telah Ditolak");
+        setSuccessMessage("Update Laporan Telah Ditolak");
+        setShowSuccessModal(true);
         router.back();
     }
+
+    const handleCloseModal = () => {
+        setShowSuccessModal(false);
+    };
 
     useEffect(() => {
         fetchReport();
@@ -171,6 +179,9 @@ export default function useReportDetail() {
         form,
         setForm,
         acceptReport,
-        rejectReport
+        rejectReport,
+        handleCloseModal,
+        showSuccessModal,
+        successMessage
     };
 }

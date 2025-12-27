@@ -29,14 +29,27 @@ export const useLogin = () => {
 
     const validateLogin = async (data: LoginInput) => {
         try {
+            if (!data.email || !data.password) {
+                setFailMessage("Email and password are required");
+                setShowSameReportModal(true);
+                return;
+            }
+
             const { data: authData, error } =
                 await supabase.auth.signInWithPassword({
-                    email: data.email,
+                    email: data.email.trim(),
                     password: data.password,
             });
 
             if (error) {
-                setFailMessage("Email or Password is incorrect");
+                console.log("Login error:", error);
+                setFailMessage(error.message || "Email or Password is incorrect");
+                setShowSameReportModal(true);
+                return;
+            }
+
+            if (!authData || !authData.session || !authData.user) {
+                setFailMessage("Login failed: Invalid response");
                 setShowSameReportModal(true);
                 return;
             }
@@ -44,9 +57,15 @@ export const useLogin = () => {
             const session = authData.session;
             const user = authData.user;
 
-            await AsyncStorage.setItem("supabase_session", JSON.stringify(session));
-
-            await AsyncStorage.setItem("currentUser", JSON.stringify(user));
+            try {
+                await AsyncStorage.setItem("supabase_session", JSON.stringify(session));
+                await AsyncStorage.setItem("currentUser", JSON.stringify(user));
+            } catch (storageError) {
+                console.log("Storage error:", storageError);
+                setFailMessage("Failed to save session");
+                setShowSameReportModal(true);
+                return;
+            }
 
             try {
                 const { data: userData, error: userError } = await supabase
@@ -55,18 +74,25 @@ export const useLogin = () => {
                     .eq("id", user.id)
                     .single();
 
-                if (!userError && userData) {
+                if (!userError && userData && userData.username) {
                     await AsyncStorage.setItem("userUsername", userData.username);
                 }
             } catch (err) {
                 console.log("Error fetching username on login:", err);
+                // Don't block login if username fetch fails
             }
 
-            router.replace("/(main)/homepage/page");
+            try {
+                router.replace("/(main)/homepage/page");
+            } catch (routerError) {
+                console.log("Router error:", routerError);
+                setFailMessage("Failed to navigate");
+                setShowSameReportModal(true);
+            }
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);
-            setFailMessage("Login failed");
+            setFailMessage(err?.message || "Login failed");
             setShowSameReportModal(true);
         }
     }

@@ -32,10 +32,12 @@ export default function LoginPage() {
           <>
             <TextInput
               placeholder="Email"
-              value={field.value}
+              placeholderTextColor="#999"
+              value={field.value || ""}
               onChangeText={field.onChange}
               style={styles.input}
               keyboardType="email-address"
+              autoCapitalize="none"
             />
             {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
           </>
@@ -49,10 +51,12 @@ export default function LoginPage() {
           <>
             <TextInput
               placeholder="Password"
+              placeholderTextColor="#999"
               secureTextEntry
-              value={field.value}
+              value={field.value || ""}
               onChangeText={field.onChange}
               style={styles.input}
+              autoCapitalize="none"
             />
             {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
           </>

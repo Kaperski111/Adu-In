@@ -103,37 +103,20 @@ export function useAddReport() {
       const user = JSON.parse(storedUser);
       const userId = user?.id;
 
-      // Ambil username dari AsyncStorage (lebih cepat, sudah di-set saat login)
-      // Jika tidak ada, baru fetch dari database sebagai fallback
-      let username: string | null = await AsyncStorage.getItem("userUsername");
-      
-      if (!username) {
-        // Fallback: fetch dari database jika tidak ada di AsyncStorage
-        const { data: userData, error: userError } = await supabase
-          .from("users")
-          .select("username")
-          .eq("id", userId)
-          .single();
+      // Fetch username dari database
+      const { data: userData, error: userError } = await supabase
+        .from("users")
+        .select("username")
+        .eq("id", userId)
+        .single();
 
-        if (userError || !userData || !userData.username) {
-          Alert.alert("Error", "Gagal mengambil data pengguna. Silakan coba lagi.");
-          setIsSubmitting(false);
-          return;
-        }
-
-        username = userData.username;
-        // Simpan untuk next time
-        if (username) {
-          await AsyncStorage.setItem("userUsername", username);
-        }
-      }
-
-      // Pastikan username tidak null sebelum digunakan
-      if (!username) {
-        Alert.alert("Error", "Username tidak ditemukan. Silakan login ulang.");
+      if (userError || !userData) {
+        Alert.alert("Error", "Gagal mengambil data pengguna. Silakan coba lagi.");
         setIsSubmitting(false);
         return;
       }
+
+      const username = userData.username;
 
       // Upload foto ke Supabase Storage
       if (!imageUri) {

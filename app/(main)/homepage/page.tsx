@@ -68,18 +68,18 @@ export default function HomePage() {
   const handlePlaceSelect = async (place: any) => {
     setSearchText(place.description);
     setPlaceSuggestions([]);
-    
+
     const placeDetails = await getPlaceDetails(place.place_id);
-    
+
     if (placeDetails) {
-      
+
       // Set selected place location untuk marker ungu
       setSelectedPlaceLocation({
         latitude: placeDetails.location.latitude,
         longitude: placeDetails.location.longitude,
         name: placeDetails.name,
       });
-      
+
       // Wait a bit untuk ensure mapRef is ready
       setTimeout(() => {
         if (mapRef.current) {
@@ -112,18 +112,18 @@ export default function HomePage() {
 
     if (route) {
       setRouteData(route);
-      
+
       // Fit map to show entire route
       if (mapRef.current && route.coordinates.length > 0) {
         const coordinates = route.coordinates;
-        const minLat = Math.min(...coordinates.map((c: {latitude: number; longitude: number}) => c.latitude));
-        const maxLat = Math.max(...coordinates.map((c: {latitude: number; longitude: number}) => c.latitude));
-        const minLng = Math.min(...coordinates.map((c: {latitude: number; longitude: number}) => c.longitude));
-        const maxLng = Math.max(...coordinates.map((c: {latitude: number; longitude: number}) => c.longitude));
-        
+        const minLat = Math.min(...coordinates.map((c: { latitude: number; longitude: number }) => c.latitude));
+        const maxLat = Math.max(...coordinates.map((c: { latitude: number; longitude: number }) => c.latitude));
+        const minLng = Math.min(...coordinates.map((c: { latitude: number; longitude: number }) => c.longitude));
+        const maxLng = Math.max(...coordinates.map((c: { latitude: number; longitude: number }) => c.longitude));
+
         const latDelta = (maxLat - minLat) * 1.5; // Add padding
         const lngDelta = (maxLng - minLng) * 1.5;
-        
+
         mapRef.current.fitToCoordinates(coordinates, {
           edgePadding: { top: 100, right: 50, bottom: 200, left: 50 },
           animated: true,
@@ -369,7 +369,7 @@ export default function HomePage() {
             onPress={handleDirections}
             activeOpacity={0.8}
           >
-            <Text style={styles.directionsButtonText}>Arahkan</Text>
+            <Ionicons name="navigate" size={24} color="#3B82F6" />
           </TouchableOpacity>
         )}
 
@@ -390,15 +390,15 @@ export default function HomePage() {
             }}
             activeOpacity={0.8}
           >
-            <Text style={styles.myLocationButtonText}>Lokasi saya</Text>
+            <Ionicons name="locate" size={24} color="#3B82F6" />
           </TouchableOpacity>
         )}
 
         {/* bottom nav bar */}
         <BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />
         {isAdmin ? (
-        <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
-        : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
+          <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress} />)
+          : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />)}
       </View>
     </>
   );
@@ -519,15 +519,21 @@ const styles = StyleSheet.create({
   },
   directionsButton: {
     position: "absolute",
-    bottom: 120, // Di atas navbar (navbar bottom: 30, height ~70, gap ~20)
-    left: 30, // Sejajar dengan sisi kiri navbar (paddingHorizontal navbar)
-    backgroundColor: "#2563EB", // Warna biru navbar
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 25,
+    bottom: 120,
+    left: 30,
+    backgroundColor: "rgba(255,255,255,0.9)",
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 5,
+    borderWidth: 1,
+    borderColor: "rgba(37, 99, 235, 0.4)",
+    shadowColor: "#2563EB",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.3,
+    shadowRadius: 4,
+    elevation: 4,
     zIndex: 2,
   },
   routeInfoRow: {
@@ -553,15 +559,21 @@ const styles = StyleSheet.create({
   },
   myLocationButton: {
     position: "absolute",
-    bottom: 120, // Di atas navbar (navbar bottom: 30, height ~70, gap ~20)
-    right: 30, // Sejajar dengan sisi kanan navbar (paddingHorizontal navbar)
-    backgroundColor: "#2563EB", // Warna biru navbar
-    paddingVertical: 14,
-    paddingHorizontal: 20,
-    borderRadius: 25,
+    bottom: 120,
+    right: 30,
+    backgroundColor: "rgba(255,255,255,0.95)",
+    width: 56,
+    height: 56,
+    borderRadius: 28,
     alignItems: "center",
     justifyContent: "center",
-    elevation: 5,
+    borderWidth: 1,
+    borderColor: "rgba(37, 99, 235, 0.4)",
+    shadowColor: "#2563EB",
+    shadowOffset: { width: 0, height: 2 },
+    shadowOpacity: 0.2,
+    shadowRadius: 4,
+    elevation: 4,
     zIndex: 2,
   },
   myLocationButtonText: {

@@ -1,0 +1,56 @@
+@startuml Sequence Diagram - Melihat Semua Report (Admin)
+title Sequence Diagram - Melihat Semua Report (Admin)
+hide footbox
+
+actor Admin
+participant "HomePage" as HomePage
+participant "<<control>>\nuseMap" as useMap
+participant "<<entity>>\nSupabase Database" as SupabaseDB
+
+Admin -> HomePage: Buka halaman Homepage
+activate HomePage
+HomePage -> useMap: Initialize useMap hook
+activate useMap
+
+useMap -> useMap: checkIsAdmin()
+activate useMap
+useMap -> SupabaseDB: Check admin access
+activate SupabaseDB
+SupabaseDB --> useMap: access_rank result
+deactivate SupabaseDB
+useMap -> useMap: Set isAdmin
+deactivate useMap
+
+alt User Not Admin
+    useMap --> HomePage: Return (isAdmin = false)
+    deactivate useMap
+    HomePage --> Admin: Tampilkan reports terbatas
+    deactivate HomePage
+else User Is Admin
+    useMap -> useMap: fetchReports()
+    activate useMap
+    
+    useMap -> SupabaseDB: Fetch all reports
+    activate SupabaseDB
+    SupabaseDB --> useMap: reports data
+    deactivate SupabaseDB
+    
+    alt Fetch Failed
+        useMap --> HomePage: Return error
+        deactivate useMap
+        HomePage --> Admin: Tampilkan error message
+        deactivate HomePage
+    else Fetch Success
+        useMap -> useMap: Filter valid reports\n(latitude != null, longitude != null)
+        useMap -> useMap: Transform data to Report[]
+        useMap -> useMap: Check if data changed
+        useMap --> HomePage: Return allReports
+        deactivate useMap
+        HomePage -> HomePage: Display reports on map\nDisplay reports in list
+        HomePage --> Admin: Tampilkan semua reports
+        deactivate HomePage
+    end
+end
+
+@enduml
+

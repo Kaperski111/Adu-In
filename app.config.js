@@ -25,7 +25,7 @@ export default{
       "package": "com.anonymous.aduin",
       "config": {
         "googleMaps": {
-          "apiKey": process.env.GOOGLE_MAPS_API_KEY
+          "apiKey": process.env.GOOGLE_MAPS_API_KEY || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || ""
         }
       }
     },
@@ -51,6 +51,11 @@ export default{
     "experiments": {
       "typedRoutes": true,
       "reactCompiler": true
+    },
+    "extra": {
+      "eas": {
+        "projectId": "e8533c00-45a0-4e32-aead-1f56f42211a7"
+      }
     }
   }
 }

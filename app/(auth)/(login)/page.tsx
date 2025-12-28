@@ -16,7 +16,8 @@ export default function LoginPage() {
     showSameReportModal,
     failMessage,
     handleCloseModal,
-    handleCloseSameReportModal 
+    handleCloseSameReportModal,
+    isLoading
   } = useLogin();
 
   return (
@@ -63,8 +64,18 @@ export default function LoginPage() {
         )}
       />
 
-      <TouchableOpacity onPress={handleSubmit(validateLogin)} style={styles.loginButton}>
-        <Text style={styles.loginText}>Masuk</Text>
+      <TouchableOpacity 
+        onPress={() => {
+          try {
+            handleSubmit(validateLogin)();
+          } catch (error) {
+            console.log("Button press error:", error);
+          }
+        }} 
+        style={styles.loginButton}
+        disabled={isLoading}
+      >
+        <Text style={styles.loginText}>{isLoading ? "Loading..." : "Masuk"}</Text>
       </TouchableOpacity>
 
       <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>

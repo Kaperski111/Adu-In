@@ -1,0 +1,93 @@
+@startuml Sequence Diagram - Validasi Status Pelaporan (Admin)
+title Sequence Diagram - Validasi Status Pelaporan (Admin)
+hide footbox
+
+actor Admin
+participant "AccUpdateDetailPage" as AccUpdatePage
+participant "<<control>>\nuseAccUpdateDetail" as useAccUpdateDetail
+participant "<<entity>>\nSupabase Database" as SupabaseDB
+
+== Approve Update ==
+Admin -> AccUpdatePage: Klik tombol "Setujui"
+activate AccUpdatePage
+AccUpdatePage -> useAccUpdateDetail: approveUpdate(id)
+activate useAccUpdateDetail
+
+useAccUpdateDetail -> SupabaseDB: SELECT reports_controller\n(report_id, old_status, new_status, new_image_url)
+activate SupabaseDB
+SupabaseDB --> useAccUpdateDetail: controller result
+deactivate SupabaseDB
+
+alt Controller Not Found
+    useAccUpdateDetail --> AccUpdatePage: Return error
+    deactivate useAccUpdateDetail
+    AccUpdatePage --> Admin: Alert error message
+    deactivate AccUpdatePage
+else Controller Found
+    useAccUpdateDetail -> SupabaseDB: UPDATE reports_controller\n(status=1, approved=true)
+    activate SupabaseDB
+    SupabaseDB --> useAccUpdateDetail: Update result
+    deactivate SupabaseDB
+    
+    alt Update Controller Failed
+        useAccUpdateDetail --> AccUpdatePage: Return error
+        deactivate useAccUpdateDetail
+        AccUpdatePage --> Admin: Alert error message
+        deactivate AccUpdatePage
+    else Update Controller Success
+        useAccUpdateDetail -> SupabaseDB: UPDATE reports\n(status=new_status, image_url=new_image_url)
+        activate SupabaseDB
+        SupabaseDB --> useAccUpdateDetail: Update result
+        deactivate SupabaseDB
+        
+        alt Update Report Failed
+            useAccUpdateDetail --> AccUpdatePage: Return error
+            deactivate useAccUpdateDetail
+            AccUpdatePage --> Admin: Alert error message
+            deactivate AccUpdatePage
+        else Update Report Success
+            useAccUpdateDetail -> SupabaseDB: DELETE duplicate reports_controller
+            activate SupabaseDB
+            SupabaseDB --> useAccUpdateDetail: Delete result
+            deactivate SupabaseDB
+            
+            alt Delete Duplicate Failed
+                useAccUpdateDetail --> AccUpdatePage: Return error
+                deactivate useAccUpdateDetail
+                AccUpdatePage --> Admin: Alert error message
+                deactivate AccUpdatePage
+            else Delete Duplicate Success
+                useAccUpdateDetail --> AccUpdatePage: Success
+                deactivate useAccUpdateDetail
+                AccUpdatePage --> Admin: Alert "Update Laporan Telah Disetujui"\nRedirect back
+                deactivate AccUpdatePage
+            end
+        end
+    end
+end
+
+== Reject Update ==
+Admin -> AccUpdatePage: Klik tombol "Tolak"
+activate AccUpdatePage
+AccUpdatePage -> useAccUpdateDetail: rejectUpdate(id)
+activate useAccUpdateDetail
+
+useAccUpdateDetail -> SupabaseDB: UPDATE reports_controller\n(status=2)
+activate SupabaseDB
+SupabaseDB --> useAccUpdateDetail: Update result
+deactivate SupabaseDB
+
+alt Update Failed
+    useAccUpdateDetail --> AccUpdatePage: Return error
+    deactivate useAccUpdateDetail
+    AccUpdatePage --> Admin: Alert error message
+    deactivate AccUpdatePage
+else Update Success
+    useAccUpdateDetail --> AccUpdatePage: Success
+    deactivate useAccUpdateDetail
+    AccUpdatePage --> Admin: Alert "Update Laporan Telah Ditolak"\nRedirect back
+    deactivate AccUpdatePage
+end
+
+@enduml
+

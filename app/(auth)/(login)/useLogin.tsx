@@ -23,47 +23,80 @@ export const useLogin = () => {
         },
     });
     const [showSuccessModal, setShowSuccessModal] = useState(false);
-      const [showSameReportModal, setShowSameReportModal] = useState(false);
-      const [failMessage, setFailMessage] = useState<string>("");
+    const [showSameReportModal, setShowSameReportModal] = useState(false);
+    const [failMessage, setFailMessage] = useState<string>("");
+    const [isLoading, setIsLoading] = useState(false);
 
 
     const validateLogin = async (data: LoginInput) => {
+        if (isLoading) return; // Prevent double submit
+        
         try {
-            if (!data.email || !data.password) {
+            setIsLoading(true);
+            
+            if (!data || !data.email || !data.password) {
                 setFailMessage("Email and password are required");
                 setShowSameReportModal(true);
+                setIsLoading(false);
+                return;
+            }
+
+            const email = data.email?.trim();
+            const password = data.password;
+
+            if (!email || !password) {
+                setFailMessage("Email and password are required");
+                setShowSameReportModal(true);
+                setIsLoading(false);
                 return;
             }
 
             const { data: authData, error } =
                 await supabase.auth.signInWithPassword({
-                    email: data.email.trim(),
-                    password: data.password,
+                    email: email,
+                    password: password,
             });
 
             if (error) {
                 console.log("Login error:", error);
                 setFailMessage(error.message || "Email or Password is incorrect");
                 setShowSameReportModal(true);
+                setIsLoading(false);
                 return;
             }
 
             if (!authData || !authData.session || !authData.user) {
                 setFailMessage("Login failed: Invalid response");
                 setShowSameReportModal(true);
+                setIsLoading(false);
                 return;
             }
 
             const session = authData.session;
             const user = authData.user;
 
-            try {
-                await AsyncStorage.setItem("supabase_session", JSON.stringify(session));
-                await AsyncStorage.setItem("currentUser", JSON.stringify(user));
-            } catch (storageError) {
-                console.log("Storage error:", storageError);
-                setFailMessage("Failed to save session");
+            if (!session || !user) {
+                setFailMessage("Login failed: Missing session or user data");
                 setShowSameReportModal(true);
+                setIsLoading(false);
+                return;
+            }
+
+            try {
+                const sessionString = JSON.stringify(session);
+                const userString = JSON.stringify(user);
+                
+                if (!sessionString || !userString) {
+                    throw new Error("Failed to stringify session or user");
+                }
+                
+                await AsyncStorage.setItem("supabase_session", sessionString);
+                await AsyncStorage.setItem("currentUser", userString);
+            } catch (storageError: any) {
+                console.log("Storage error:", storageError);
+                setFailMessage(storageError?.message || "Failed to save session");
+                setShowSameReportModal(true);
+                setIsLoading(false);
                 return;
             }
 
@@ -83,17 +116,23 @@ export const useLogin = () => {
             }
 
             try {
-                router.replace("/(main)/homepage/page");
-            } catch (routerError) {
+                setIsLoading(false);
+                // Use setTimeout to ensure state updates complete before navigation
+                setTimeout(() => {
+                    router.replace("/(main)/homepage/page");
+                }, 100);
+            } catch (routerError: any) {
                 console.log("Router error:", routerError);
-                setFailMessage("Failed to navigate");
+                setFailMessage(routerError?.message || "Failed to navigate");
                 setShowSameReportModal(true);
+                setIsLoading(false);
             }
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);
             setFailMessage(err?.message || "Login failed");
             setShowSameReportModal(true);
+            setIsLoading(false);
         }
     }
 
@@ -115,6 +154,7 @@ export const useLogin = () => {
         showSameReportModal,
         failMessage,
         handleCloseModal,
-        handleCloseSameReportModal
+        handleCloseSameReportModal,
+        isLoading
     };
 }

@@ -1,10 +1,10 @@
-import { supabase } from "@/lib/supabase";
 import { LoginInput, loginSchema } from "@/schema/login-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import AsyncStorage from "@react-native-async-storage/async-storage";
 import { useRouter } from "expo-router";
 import { useState } from "react";
 import { useForm } from "react-hook-form";
+import { supabase } from "../../../lib/supabase";
 
 export const useLogin = () => {
     const router = useRouter();

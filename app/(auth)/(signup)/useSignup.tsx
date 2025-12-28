@@ -1,5 +1,5 @@
-import { supabase } from "@/lib/supabase";
-import { SignupInput, signupSchema } from "@/schema/signup-schema";
+import { supabase } from "../../../lib/supabase";
+import { SignupInput, signupSchema } from "../../../schema/signup-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useState } from "react";

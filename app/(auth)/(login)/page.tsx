@@ -7,77 +7,75 @@ import { useLogin } from "./useLogin";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { 
-    control, 
-    handleSubmit, 
-    errors, 
+  const {
+    control,
+    handleSubmit,
+    errors,
     validateLogin,
     showSuccessModal,
     showSameReportModal,
     failMessage,
     handleCloseModal,
-    handleCloseSameReportModal 
+    handleCloseSameReportModal
   } = useLogin();
 
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-    <View style={styles.container}>
-      <Text style={styles.title}>Hai, Selamat Datang!</Text>
+      <View style={styles.container}>
+        <Text style={styles.title}>Hai, Selamat Datang!</Text>
 
-      <Controller
-        control={control}
-        name="email"
-        render={({ field }) => (
-          <>
-            <TextInput
-              placeholder="Email"
-              value={field.value}
-              onChangeText={field.onChange}
-              style={styles.input}
-              keyboardType="email-address"
-            />
-            {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
-          </>
-        )}
+        <Controller
+          control={control}
+          name="email"
+          render={({ field }) => (
+            <>
+              <TextInput
+                placeholder="Email"
+                value={field.value}
+                onChangeText={field.onChange}
+                style={styles.input}
+                keyboardType="email-address"
+              />
+              {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
+            </>
+          )}
+        />
+
+        <Controller
+          control={control}
+          name="password"
+          render={({ field }) => (
+            <>
+              <TextInput
+                placeholder="Password"
+                secureTextEntry
+                value={field.value}
+                onChangeText={field.onChange}
+                style={styles.input}
+              />
+              {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
+            </>
+          )}
+        />
+
+        <TouchableOpacity onPress={() =>  handleSubmit(validateLogin)()}
+        
+          style={styles.loginButton}>
+          <Text style={styles.loginText}>Masuk</Text>
+        </TouchableOpacity>
+
+        <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
+          <Text style={styles.signupText}>Belum punya akun? Buat akun baru</Text>
+        </TouchableOpacity>
+
+      </View>
+
+      <SameReportFailModal
+        visible={showSameReportModal}
+        message={failMessage}
+        onClose={handleCloseSameReportModal}
       />
-
-      <Controller
-        control={control}
-        name="password"
-        render={({ field }) => (
-          <>
-            <TextInput
-              placeholder="Password"
-              secureTextEntry
-              value={field.value}
-              onChangeText={field.onChange}
-              style={styles.input}
-            />
-            {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
-          </>
-        )}
-      />
-
-      <TouchableOpacity onPress={handleSubmit(validateLogin)} style={styles.loginButton}>
-        <Text style={styles.loginText}>Masuk</Text>
-      </TouchableOpacity>
-
-      <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
-        <Text style={styles.signupText}>Buat Akun Baru</Text>
-      </TouchableOpacity>
-    </View>
-    <SuccessModal
-            visible={showSuccessModal}
-            message="Perubahan berhasil disimpan dan menunggu persetujuan."
-            onClose={handleCloseModal}
-          />
-          
-          <SameReportFailModal
-            visible={showSameReportModal}
-            message={failMessage}
-            onClose={handleCloseSameReportModal}
-          />
     </>
   );
 }

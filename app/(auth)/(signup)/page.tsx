@@ -101,7 +101,7 @@ export default function SignupPage() {
 
       <SuccessModal
         visible={showSuccessModal}
-        message="Pendaftaran akun berhasil."
+        message="Pendaftaran akun berhasil, mohon verifikasi email agar bisa login."
         onClose={handleCloseModal}
       />
       

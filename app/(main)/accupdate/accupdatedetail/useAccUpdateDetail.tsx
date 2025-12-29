@@ -9,6 +9,7 @@ export default function useReportDetail() {
     const [loading, setLoading] = useState<boolean>(true);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [successMessage, setSuccessMessage] = useState<string>("");
+    const [shouldNavigateBack, setShouldNavigateBack] = useState(false);
     const [form, setForm] = useState<AccUpdateReportInput>({
         namaPelapor: "",
         judul: "",
@@ -142,7 +143,7 @@ export default function useReportDetail() {
         setLoading(false);
         setSuccessMessage("Update Laporan Telah Disetujui");
         setShowSuccessModal(true);
-        router.back();
+        setShouldNavigateBack(true); // Flag untuk navigate back setelah modal ditutup
     };
 
     const rejectReport = async () => {
@@ -192,11 +193,18 @@ export default function useReportDetail() {
 
         setSuccessMessage("Berhasil membatalkan pembaharuan");
         setShowSuccessModal(true);
-        router.back();
+        setShouldNavigateBack(true); // Flag untuk navigate back setelah modal ditutup
     }
 
     const handleCloseModal = () => {
         setShowSuccessModal(false);
+        // Navigate back setelah modal ditutup untuk memberi waktu realtime subscription trigger
+        if (shouldNavigateBack) {
+            setTimeout(() => {
+                router.back();
+                setShouldNavigateBack(false);
+            }, 200);
+        }
     };
 
     useEffect(() => {

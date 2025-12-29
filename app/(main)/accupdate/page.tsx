@@ -19,8 +19,11 @@ export default function ReportHistoryPage() {
     useFocusEffect(
         useCallback(() => {
             onTabPress("update");
-            // Refresh data saat kembali ke halaman ini (hanya sekali saat focus)
-            fetchData();
+            // Refresh data saat kembali ke halaman ini dengan delay kecil untuk pastikan realtime subscription sudah trigger
+            const timer = setTimeout(() => {
+                fetchData();
+            }, 100);
+            return () => clearTimeout(timer);
         }, [fetchData])
     );
 

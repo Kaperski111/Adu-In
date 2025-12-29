@@ -64,14 +64,26 @@ export default function useReportDetail() {
 
     const uploadImage = async (uri: string, reportId: string) => {
         try {
+            // Cek apakah user sudah authenticated
+            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            console.log("[uploadImage] User check:", { user: user?.id, authError });
+            
+            if (authError || !user) {
+                console.error("[uploadImage] User not authenticated:", authError);
+                return null;
+            }
+
             // Convert URI foto ke ArrayBuffer untuk upload (React Native compatible)
+            console.log("[uploadImage] Fetching image from URI:", uri);
             const response = await fetch(uri);
             const arrayBuffer = await response.arrayBuffer();
+            console.log("[uploadImage] ArrayBuffer size:", arrayBuffer.byteLength);
             
-            // Generate unique filename dengan path
+            // Generate unique filename dengan path (sama dengan addreport)
             const fileExt = uri.split('.').pop() || 'jpg';
-            const fileName = `report_${reportId}_${Date.now()}.${fileExt}`;
+            const fileName = `${user.id}_${Date.now()}.${fileExt}`;
             const filePath = `reports/${fileName}`;
+            console.log("[uploadImage] Uploading to path:", filePath);
 
             // Upload ke Supabase Storage (pakai ArrayBuffer untuk React Native)
             const { data: uploadData, error: uploadError } = await supabase.storage
@@ -82,18 +94,31 @@ export default function useReportDetail() {
                 });
 
             if (uploadError) {
-                console.error("Upload error:", uploadError);
+                console.error("[uploadImage] Upload error:", uploadError);
+                console.error("[uploadImage] Error details:", {
+                    message: uploadError.message,
+                    statusCode: uploadError.statusCode,
+                    error: uploadError.error
+                });
+                // Log lebih detail untuk debugging RLS issue
+                if (uploadError.message?.includes("row-level security") || uploadError.message?.includes("RLS")) {
+                    console.error("[uploadImage] RLS Policy Error: Pastikan user sudah login dan RLS policy di Supabase Storage bucket 'reports' mengizinkan INSERT untuk authenticated users");
+                    console.error("[uploadImage] Current user ID:", user.id);
+                }
                 return null;
             }
+
+            console.log("[uploadImage] Upload successful:", uploadData);
 
             // Get public URL dari uploaded file
             const { data: urlData } = supabase.storage
                 .from('reports')
                 .getPublicUrl(filePath);
 
+            console.log("[uploadImage] Public URL:", urlData.publicUrl);
             return urlData.publicUrl;
         } catch (err) {
-            console.error("Upload error:", err);
+            console.error("[uploadImage] General error:", err);
             return null;
         }
     };

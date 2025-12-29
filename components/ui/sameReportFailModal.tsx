@@ -40,6 +40,7 @@ export default function SuccessModal({ visible, message, onClose }: {
                 fontWeight: "600",
                 textAlign: "center",
                 paddingHorizontal: 20,
+                color: "#000000",
               }}
             >
               {message}

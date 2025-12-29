@@ -12,13 +12,16 @@ export default function ReportHistoryPage() {
         data, 
         loading, 
         activeTab, 
-        onTabPress, 
+        onTabPress,
+        fetchData, // Ambil fetchData untuk refresh
     } = useAccUpdate();
 
     useFocusEffect(
         useCallback(() => {
             onTabPress("update");
-        }, [])
+            // Refresh data saat kembali ke halaman ini (hanya sekali saat focus)
+            fetchData();
+        }, [fetchData])
     );
 
     const formatDate = (dateStr: string) => {
@@ -65,7 +68,7 @@ export default function ReportHistoryPage() {
                 ) : (
                     <FlatList
                         data={data}
-                        keyExtractor={(item) => item.id.toString()}
+                        keyExtractor={(item) => `${item.id}-${item.controller_id}`}
                         contentContainerStyle={{ paddingBottom: 100 }}
                         renderItem={({ item }) => (
                             <TouchableOpacity

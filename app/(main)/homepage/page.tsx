@@ -384,8 +384,8 @@ export default function HomePage() {
         )}
 
         {/* Lokasi Saya Button - di kanan, untuk zoom kembali ke user location */}
-        {/* Hanya muncul jika user location tidak terlihat di map */}
-        {location && !isUserLocationVisible && (
+        {/* Hanya muncul jika user location tidak terlihat di map DAN tidak ada card yang ditampilkan */}
+        {location && !isUserLocationVisible && !selectedReport && (
           <TouchableOpacity
             style={styles.myLocationButton}
             onPress={() => zoomToUserLocation(mapRef, zoomLevel)}
@@ -456,11 +456,11 @@ const styles = StyleSheet.create({
   },
   cardOverlay: {
     position: "absolute",
-    bottom: 100,
+    bottom: 180, // Naikkan lebih tinggi agar tidak tertimpa tombol
     left: 0,
     right: 0,
     paddingHorizontal: 16,
-    zIndex: 2,
+    zIndex: 3, // Lebih tinggi dari tombol
   },
   suggestionsContainer: {
     position: "absolute",
@@ -563,7 +563,7 @@ const styles = StyleSheet.create({
     alignItems: "center",
     justifyContent: "center",
     elevation: 5,
-    zIndex: 2,
+    zIndex: 1, // Lebih rendah dari card overlay
   },
   myLocationButtonText: {
     color: "#fff",

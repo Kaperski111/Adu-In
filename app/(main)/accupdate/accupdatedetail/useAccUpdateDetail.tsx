@@ -50,9 +50,11 @@ export default function useReportDetail() {
             alamat: report.alamat,
             tanggal: report.tanggal,
             deskripsi: report.deskripsi,
-            imageUrlLama: controller.old_image_url,
-            imageUrlBaru: controller.new_image_url,
-            statusLama: controller.status as LaporanStatus,
+            // Gunakan image_url dari report sebagai gambar lama (sebelum update)
+            // Jika old_image_url tidak ada, gunakan image_url dari report
+            imageUrlLama: controller.old_image_url || report.image_url,
+            imageUrlBaru: controller.new_image_url || report.image_url,
+            statusLama: controller.old_status as LaporanStatus,
             statusBaru: controller.new_status as LaporanStatus,
         };
 
@@ -63,8 +65,9 @@ export default function useReportDetail() {
             deskripsi: report.deskripsi,
             statusLama: controller.old_status,
             statusBaru: controller.new_status,
-            imageUrlLama: controller.old_image_url,
-            imageUrlBaru: controller.new_image_url,
+            // Gunakan image_url dari report sebagai gambar lama jika old_image_url tidak ada
+            imageUrlLama: controller.old_image_url || report.image_url,
+            imageUrlBaru: controller.new_image_url || report.image_url,
         });
         setLoading(false);
     };
@@ -147,10 +150,37 @@ export default function useReportDetail() {
 
         setLoading(true);
 
+        // Ambil controller yang spesifik (yang terbaru untuk report_id ini)
+        const { data: controller, error: controllerError } = await supabase
+            .from("reports_controller")
+            .select("id")
+            .eq("report_id", id)
+            .eq("status", 0) // Hanya yang masih pending
+            .order("created_at", { ascending: false })
+            .limit(1)
+            .maybeSingle(); // Gunakan maybeSingle() untuk handle case tidak ada hasil
+
+        if (controllerError) {
+            console.error("Failed to fetch reports_controller:", controllerError);
+            setLoading(false);
+            return;
+        }
+
+        // Jika tidak ada controller yang pending, berarti sudah di-handle sebelumnya
+        if (!controller) {
+            console.log("No pending controller found for this report");
+            setLoading(false);
+            setSuccessMessage("Berhasil membatalkan pembaharuan");
+            setShowSuccessModal(true);
+            router.back();
+            return;
+        }
+
+        // Update status menjadi 2 (rejected) untuk controller yang spesifik
         const { error } = await supabase
             .from("reports_controller")
             .update({ status: 2 })
-            .eq("report_id", id);
+            .eq("id", controller.id);
 
         if (error) {
             console.error("Failed to reject report:", error);
@@ -160,7 +190,7 @@ export default function useReportDetail() {
 
         setLoading(false);
 
-        setSuccessMessage("Update Laporan Telah Ditolak");
+        setSuccessMessage("Berhasil membatalkan pembaharuan");
         setShowSuccessModal(true);
         router.back();
     }

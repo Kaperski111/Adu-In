@@ -109,6 +109,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 32,
     textAlign: "center",
+    color: "#000000",
   },
   input: {
     borderWidth: 1,
@@ -117,6 +118,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 12,
+    backgroundColor: "#ffffff",
+    color: "#000000",
   },
   error: {
     color: "red",

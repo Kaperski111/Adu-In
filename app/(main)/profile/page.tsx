@@ -1,6 +1,7 @@
 import editProfileIcon from "@/assets/images/editReportIcon.png";
 import BottomNavBar from "@/components/ui/bottomNavBar";
 import BottomNavBarAdmin from "@/components/ui/bottomNavBarAdmin";
+import SuccessModal from "@/components/ui/successModal";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
@@ -17,7 +18,9 @@ export default function ProfilePage() {
         logout,
         activeTab,
         onTabPress,
-        isAdmin
+        isAdmin,
+        showSuccessModal,
+        handleCloseModal
     } = useProfile();
 
     // if (loading) return <Text>Loading...</Text>;
@@ -63,11 +66,11 @@ export default function ProfilePage() {
                         )
                         }
                     />
-                    
+
                 </View>
 
                 <View style={styles.card}>
-                    
+
 
                     <Controller
                         control={control}
@@ -94,13 +97,20 @@ export default function ProfilePage() {
                         <Text style={styles.buttonText}>Keluar</Text>
                     </TouchableOpacity>
 
-                
+
                 </View>
-                
+
             </ScrollView>
+            {showSuccessModal && (
+                <SuccessModal
+                    visible
+                    message="Logout berhasil."
+                    onClose={handleCloseModal}
+                />
+            )}
             {isAdmin ? (
-                    <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
-                    : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
+                <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress} />)
+                : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />)}
         </>
     );
 }

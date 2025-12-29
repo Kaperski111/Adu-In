@@ -60,7 +60,7 @@ export default function ReportDetail() {
 
                         <Text style={styles.headerTitle}>Detail Update Laporan</Text>
 
-                        <View style={{ width: 24 }} />  
+                        <View style={{ width: 24 }} />
                     </View>
 
                     <View style={styles.imageContainer}>
@@ -95,6 +95,9 @@ export default function ReportDetail() {
                             <Picker.Item label="Done" value="DONE" />
                         </Picker>
                     </View>
+                    <Text style={styles.helperText}>
+                        Status laporan sebelum diajukan pembaruan
+                    </Text>
 
                     <Text style={styles.label}>Status Laporan Baru</Text>
                     <View
@@ -110,6 +113,9 @@ export default function ReportDetail() {
                             <Picker.Item label="Done" value="DONE" />
                         </Picker>
                     </View>
+                    <Text style={styles.helperText}>
+                        Status laporan yang diajukan untuk diperbarui
+                    </Text>
 
                     <Text style={styles.label}>Nama Pelapor</Text>
                     <TextInput
@@ -260,8 +266,8 @@ const styles = StyleSheet.create({
         borderRadius: 12,
         borderWidth: 1,
         borderColor: "#d1d5db",
-        marginBottom: 15,
-
+        marginBottom: 8,
+        overflow: "hidden",
     },
 
     description: {
@@ -309,5 +315,12 @@ const styles = StyleSheet.create({
         marginBottom: 6,
         marginLeft: 6,
     },
+    helperText: {
+        fontSize: 12,
+        color: "#6B7280",
+        marginBottom: 12,
+        marginLeft: 6,
+    },
+
 
 });

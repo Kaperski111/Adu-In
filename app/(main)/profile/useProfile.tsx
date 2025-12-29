@@ -9,6 +9,7 @@ export type TabType = "home" | "report" | "history" | "user" | "update";
 export function useProfile() {
 
     const [activeTab, setActiveTab] = useState<TabType>("user");
+    const [showSuccessModal, setShowSuccessModal] = useState(false);
 
     //tab function (tab changing)
     const onTabPress = (tab: TabType) => {
@@ -102,11 +103,11 @@ export function useProfile() {
             await supabase.auth.signOut();
 
             await AsyncStorage.removeItem("currentUser");
-            await AsyncStorage.removeItem("userUsername"); // Clear username juga
+            await AsyncStorage.removeItem("userUsername");
 
-            alert("Logout berhasil");
-
+            setShowSuccessModal(true);
             router.replace("/(auth)/(login)/page");
+
         } catch (error) {
             console.log("Logout error:", error);
         }
@@ -116,6 +117,10 @@ export function useProfile() {
         checkIsAdmin();
         loadUser();
     }, []);
+
+    const handleCloseModal = () => {
+        setShowSuccessModal(false);
+    };
 
     useEffect(() => {
     });
@@ -128,6 +133,8 @@ export function useProfile() {
         logout,
         activeTab,
         onTabPress,
-        isAdmin
+        isAdmin,
+        showSuccessModal,
+        handleCloseModal
     };
 }

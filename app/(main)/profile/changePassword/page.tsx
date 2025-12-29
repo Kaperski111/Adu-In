@@ -4,6 +4,8 @@ import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useChangePassword } from "./useChangePassword";
+import FailModal from "@/components/ui/sameReportFailModal";
+
 
 export default function ChangePasswordPage() {
     const {
@@ -11,8 +13,11 @@ export default function ChangePasswordPage() {
         loading,
         backToProfile,
         resolveUpdate,
-        showSuccessModal, 
-        handleCloseModal
+        showSuccessModal,
+        handleCloseModal,
+        showErrorModal,
+        errorMessage,
+        handleCloseErrorModal,
     } = useChangePassword();
 
     // if (loading) return <Text>Loading...</Text>;
@@ -74,10 +79,17 @@ export default function ChangePasswordPage() {
 
             </View>
             <SuccessModal
-                      visible={showSuccessModal}
-                      message="Perubahan password berhasil disimpan."
-                      onClose={handleCloseModal}
-                    />
+                visible={showSuccessModal}
+                message="Perubahan password berhasil disimpan."
+                onClose={handleCloseModal}
+            />
+
+            <FailModal
+                visible={showErrorModal}
+                message={errorMessage}
+                onClose={handleCloseErrorModal}
+            />
+
         </>
     );
 }

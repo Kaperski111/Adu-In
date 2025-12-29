@@ -7,10 +7,10 @@ import { useLogin } from "./useLogin";
 
 export default function LoginPage() {
   const router = useRouter();
-  const { 
-    control, 
-    handleSubmit, 
-    errors, 
+  const {
+    control,
+    handleSubmit,
+    errors,
     validateLogin,
     showSuccessModal,
     showSameReportModal,
@@ -23,8 +23,8 @@ export default function LoginPage() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-    <View style={styles.container}>
-      <Text style={styles.title}>Hai, Selamat Datang!</Text>
+      <View style={styles.container}>
+        <Text style={styles.title}>Hai, Selamat Datang!</Text>
 
       <Controller
         control={control}

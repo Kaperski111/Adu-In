@@ -20,7 +20,7 @@ export default function SuccessModal({ visible, message, onClose }: {
         <View
           style={{
             backgroundColor: "#FFFFFF",
-            width: 280,
+            width: 300,
             height: 250,
             borderRadius: 16,
             alignItems: "center",

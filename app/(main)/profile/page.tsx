@@ -1,6 +1,7 @@
 import editProfileIcon from "@/assets/images/editReportIcon.png";
 import BottomNavBar from "@/components/ui/bottomNavBar";
 import BottomNavBarAdmin from "@/components/ui/bottomNavBarAdmin";
+import SuccessModal from "@/components/ui/successModal";
 import { Ionicons } from "@expo/vector-icons";
 import { router, Stack, useFocusEffect } from "expo-router";
 import { useCallback } from "react";
@@ -17,7 +18,9 @@ export default function ProfilePage() {
         logout,
         activeTab,
         onTabPress,
-        isAdmin
+        isAdmin,
+        showSuccessModal,
+        handleCloseModal
     } = useProfile();
 
     // if (loading) return <Text>Loading...</Text>;
@@ -98,6 +101,11 @@ export default function ProfilePage() {
                 </View>
                 
             </ScrollView>
+            <SuccessModal
+                        visible={showSuccessModal}
+                        message="Perubahan berhasil disimpan dan menunggu persetujuan."
+                        onClose={handleCloseModal}
+                      />
             {isAdmin ? (
                     <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
                     : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}

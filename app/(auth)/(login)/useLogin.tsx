@@ -36,7 +36,7 @@ export const useLogin = () => {
             });
 
             if (error) {
-                setFailMessage("Email or Password is incorrect");
+                setFailMessage("Email atau Password ada yang tidak sesuai");
                 setShowSameReportModal(true);
                 return;
             }
@@ -66,7 +66,7 @@ export const useLogin = () => {
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);
-            setFailMessage("Login failed");
+            setFailMessage("Login gagal");
             setShowSameReportModal(true);
         }
     }

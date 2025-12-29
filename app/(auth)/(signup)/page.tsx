@@ -101,13 +101,13 @@ export default function SignupPage() {
 
       <SuccessModal
         visible={showSuccessModal}
-        message="Perubahan berhasil disimpan dan menunggu persetujuan."
+        message="Pendaftaran akun berhasil."
         onClose={handleCloseModal}
       />
       
       <SameReportFailModal
         visible={showSameReportModal}
-        message="Sudah ada perubahan yang sama dan masih menunggu persetujuan."
+        message="Pendaftaran akun gagal."
         onClose={handleCloseSameReportModal}
       />
     </>

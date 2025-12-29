@@ -66,11 +66,11 @@ export default function ProfilePage() {
                         )
                         }
                     />
-                    
+
                 </View>
 
                 <View style={styles.card}>
-                    
+
 
                     <Controller
                         control={control}
@@ -97,18 +97,20 @@ export default function ProfilePage() {
                         <Text style={styles.buttonText}>Keluar</Text>
                     </TouchableOpacity>
 
-                
+
                 </View>
-                
+
             </ScrollView>
-            <SuccessModal
-                        visible={showSuccessModal}
-                        message="Perubahan berhasil disimpan dan menunggu persetujuan."
-                        onClose={handleCloseModal}
-                      />
+            {showSuccessModal && (
+                <SuccessModal
+                    visible
+                    message="Logout berhasil."
+                    onClose={handleCloseModal}
+                />
+            )}
             {isAdmin ? (
-                    <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress}/>) 
-                    : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress}/>)}
+                <BottomNavBarAdmin activeTab={activeTab} onTabPress={onTabPress} />)
+                : (<BottomNavBar activeTab={activeTab} onTabPress={onTabPress} />)}
         </>
     );
 }

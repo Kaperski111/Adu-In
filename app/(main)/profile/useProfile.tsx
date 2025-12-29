@@ -106,9 +106,8 @@ export function useProfile() {
             await AsyncStorage.removeItem("userUsername");
 
             setShowSuccessModal(true);
-            alert("Logout berhasil");
-
             router.replace("/(auth)/(login)/page");
+
         } catch (error) {
             console.log("Logout error:", error);
         }

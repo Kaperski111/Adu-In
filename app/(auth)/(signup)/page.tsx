@@ -1,6 +1,6 @@
 import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
-import { Stack } from "expo-router";
+import { router, Stack } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSignup } from "./useSignup";
@@ -92,6 +92,10 @@ export default function SignupPage() {
             </>
           )}
         />
+        <TouchableOpacity onPress={() => router.replace("/(auth)/(login)/page")}>
+          <Text style={styles.backToLogin}>Sudah punya akun? Masuk</Text>
+        </TouchableOpacity>
+
 
         <TouchableOpacity onPress={handleSubmit(handleSignup)} style={styles.signupButton}>
           <Text style={styles.signupText}>Buat Akun</Text>
@@ -101,10 +105,10 @@ export default function SignupPage() {
 
       <SuccessModal
         visible={showSuccessModal}
-        message="Pendaftaran akun berhasil, mohon verifikasi email agar bisa login."
+        message="Akun berhasil dibuat, mohon verifikasi akun di email anda."
         onClose={handleCloseModal}
       />
-      
+
       <SameReportFailModal
         visible={showSameReportModal}
         message="Pendaftaran akun gagal."
@@ -157,4 +161,11 @@ const styles = StyleSheet.create({
     color: "#9ca3af",
     marginBottom: 12,
   },
+  backToLogin: {
+  textAlign: "center",
+  color: "#2563eb",
+  fontWeight: "600",
+  marginBottom: 12
+}
+
 });

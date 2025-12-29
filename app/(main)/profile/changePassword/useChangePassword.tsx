@@ -4,26 +4,30 @@ import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
 
-export function useChangePassword() { 
-    const router = useRouter(); 
-    const { 
-        control, 
+export function useChangePassword() {
+    const router = useRouter();
+    const {
+        control,
         setValue,
-        getValues 
+        getValues
     } = useForm(
-        { defaultValues: { 
-            password: "",
-            confirm: "", 
-            }, 
+        {
+            defaultValues: {
+                password: "",
+                confirm: "",
+            },
         }
-    ); 
-    
+    );
+
     const [loading, setLoading] = useState(true);
     const [currPassword, setCurrPassword] = useState<string>("");
     const [showSuccessModal, setShowSuccessModal] = useState(false);
-    
-    const loadUser = async () => { 
-        try { 
+    const [showErrorModal, setShowErrorModal] = useState(false);
+    const [errorMessage, setErrorMessage] = useState("");
+
+
+    const loadUser = async () => {
+        try {
             const storedUser = await AsyncStorage.getItem("currentUser");
             if (!storedUser) {
                 console.log("No stored user found");
@@ -45,82 +49,101 @@ export function useChangePassword() {
 
             setCurrPassword(data?.password);
 
-        } catch (error) { 
-            console.error("Failed to load user profile:", error); 
-        } finally { 
-            setLoading(false); 
-        } 
-    }; 
+        } catch (error) {
+            console.error("Failed to load user profile:", error);
+        } finally {
+            setLoading(false);
+        }
+    };
 
     const resolveUpdate = async () => {
         setLoading(true);
 
         try {
             const storedUser = await AsyncStorage.getItem("currentUser");
-            
             if (!storedUser) {
-                throw new Error("No user stored in AsyncStorage");
+                setErrorMessage("Sesi pengguna telah berakhir. Silakan login kembali.");
+                setShowErrorModal(true);
+                return;
             }
 
             const user = JSON.parse(storedUser);
             const userId = user?.id;
 
-            setCurrPassword(currPassword);
-
             const password = getValues("password");
             const confirm = getValues("confirm");
 
-            if(currPassword == password){
-                throw new Error("Password masih sama dengan yang lama");
+            if (!password || !confirm) {
+                setErrorMessage("Password dan konfirmasi tidak boleh kosong.");
+                setShowErrorModal(true);
+                return;
             }
 
-            if(password != confirm){
-                throw new Error("Password dan konfirmasi harus sama");
+            if (password !== confirm) {
+                setErrorMessage("Password dan konfirmasi harus sama.");
+                setShowErrorModal(true);
+                return;
             }
 
-            let updateData: { password: string;  } = {
-                password: getValues("password"),
-            };
+            if (password === currPassword) {
+                setErrorMessage("Password baru tidak boleh sama dengan password lama.");
+                setShowErrorModal(true);
+                return;
+            }
 
             const { error: authError } = await supabase.auth.updateUser({
-                password: password,
+                password,
             });
 
-            if (authError) throw authError;
+            if (authError) {
+                setErrorMessage(authError.message);
+                setShowErrorModal(true);
+                return;
+            }
 
             await supabase
                 .from("users")
-                .update(updateData)
+                .update({ password })
                 .eq("id", userId);
 
             await AsyncStorage.removeItem("currentUser");
             await supabase.auth.signOut();
-            setShowSuccessModal(true);
-            router.replace("/(auth)/(login)/page");
-        } catch (err) {
-            console.error("Update failed:", err);
 
+            setShowSuccessModal(true);
+        } catch (err) {
+            setErrorMessage("Terjadi kesalahan saat memperbarui password.");
+            setShowErrorModal(true);
         } finally {
             setLoading(false);
         }
     };
 
+
     const backToProfile = () => router.push("/(main)/profile/page");
 
     const handleCloseModal = () => {
         setShowSuccessModal(false);
+        router.replace("/(auth)/(login)/page");
     };
 
-    useEffect(() => { 
-        loadUser(); 
-    }, []); 
-    
-    return { 
-        control, 
-        loading, 
+    const handleCloseErrorModal = () => {
+        setShowErrorModal(false);
+    };
+
+
+    useEffect(() => {
+        loadUser();
+    }, []);
+
+    return {
+        control,
+        loading,
         backToProfile,
         resolveUpdate,
-        showSuccessModal, 
-        handleCloseModal
-    }; 
+        showSuccessModal,
+        handleCloseModal,
+        showErrorModal,
+        errorMessage,
+        handleCloseErrorModal,
+    };
 }

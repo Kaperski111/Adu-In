@@ -520,7 +520,7 @@ const styles = StyleSheet.create({
   },
   directionsButton: {
     position: "absolute",
-    bottom: 120,
+    bottom: 135,
     left: 30,
     backgroundColor: "rgba(255,255,255,0.9)",
     width: 56,
@@ -560,7 +560,7 @@ const styles = StyleSheet.create({
   },
   myLocationButton: {
     position: "absolute",
-    bottom: 120,
+    bottom: 135,
     right: 30,
     backgroundColor: "rgba(255,255,255,0.95)",
     width: 56,

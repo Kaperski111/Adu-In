@@ -1,0 +1,367 @@
+@startuml Adu-In Class Diagram
+!pragma layout smetana
+scale 0.65
+skinparam classAttributeIconSize 0
+
+' ============================================
+' MODEL / ENTITY CLASSES
+' ============================================
+
+class User {
+  -id: string {key}
+  -email: string {index}
+  -username: string
+  -password: string
+  -profilePictureUrl: string
+  -accessRank: string
+}
+
+class Location {
+  -latitude: number
+  -longitude: number
+}
+
+enum LaporanStatus {
+  PENDING
+  ON_PROGRESS
+  DONE
+}
+
+class Report {
+  -id: string {key}
+  -namaPelapor: string
+  -judul: string
+  -location: Location
+  -alamat: string
+  -tanggal: string
+  -deskripsi: string
+  -imageUrl: string
+  -status: LaporanStatus
+}
+
+class CreateReportInput {
+  -namaPelapor: string
+  -judul: string
+  -deskripsi: string
+  -imageUrl: string
+  -location: Location
+  -alamat: string
+}
+
+class UpdateReportInput {
+  -namaPelapor: string
+  -judul: string
+  -deskripsi: string
+  -status: LaporanStatus
+  -imageUrl: string
+}
+
+class AccUpdateReportInput {
+  -namaPelapor: string
+  -judul: string
+  -deskripsi: string
+  -statusLama: LaporanStatus
+  -statusBaru: LaporanStatus
+  -imageUrlLama: string
+  -imageUrlBaru: string
+}
+
+class AccUpdateReport {
+  -id: string {key}
+  -namaPelapor: string
+  -judul: string
+  -location: Location
+  -alamat: string
+  -tanggal: string
+  -deskripsi: string
+  -imageUrlLama: string
+  -imageUrlBaru: string
+  -statusLama: LaporanStatus
+  -statusBaru: LaporanStatus
+}
+
+class LoginInput {
+  -email: string
+  -password: string
+}
+
+class SignupInput {
+  -email: string
+  -username: string
+  -password: string
+  -confirm: string
+}
+
+enum TabType {
+  home
+  report
+  history
+  user
+  update
+}
+
+' ============================================
+' SERVICE CLASSES
+' ============================================
+
+class MapService {
+  +requestPermission(): Promise<void>
+  +getCurrentLocation(): Promise<LocationObject>
+}
+
+class SupabaseClient {
+  +auth: AuthClient
+  +storage: StorageClient
+  +from(table: string): QueryBuilder
+}
+
+' ============================================
+' CUSTOM HOOKS (Service Layer)
+' ============================================
+
+class useLogin {
+  +validateLogin(data: LoginInput): Promise<void>
+  +control: Control
+  +handleSubmit: Function
+  +setValue: Function
+  +errors: FieldErrors
+}
+
+class useSignup {
+  +handleSignup(data: SignupInput): Promise<void>
+  +control: Control
+  +handleSubmit: Function
+  +setValue: Function
+  +errors: FieldErrors
+  +email: string
+  +username: string
+  +password: string
+  +confirm: string
+}
+
+class useAddReport {
+  +handleSubmit(): Promise<void>
+  +takePhoto(): Promise<void>
+  +retakePhoto(): void
+  +setNamaPelapor(value: string): void
+  +setJudul(value: string): void
+  +setDeskripsi(value: string): void
+  +handleCloseModal(): void
+  +handleCloseSameReportModal(): void
+  +imageUri: string | null
+  +namaPelapor: string
+  +judul: string
+  +deskripsi: string
+  +isSubmitting: boolean
+  +isFormValid: boolean
+  +showSuccessModal: boolean
+  +showSameReportModal: boolean
+}
+
+class useMap {
+  +fetchReports(): Promise<void>
+  +searchPlaces(query: string): Promise<void>
+  +getPlaceDetails(placeId: string): Promise<PlaceDetails | null>
+  +getDirections(origin: {latitude: number, longitude: number}, destination: {latitude: number, longitude: number}): Promise<RouteData | null>
+  +onSearchChange(text: string): void
+  +resetActiveTab(): void
+  +onTabPress(tab: TabType): void
+  +setSelectedReport(report: Report | null): void
+  +setZoomLevel(level: number): void
+  +getZoomDelta(km: number): number
+  +checkIsAdmin(): Promise<void>
+  +setSearchText(text: string): void
+  +setPlaceSuggestions(suggestions: PlaceSuggestion[]): void
+  +setSelectedPlaceLocation(location: PlaceLocation | null): void
+  +setRouteData(route: RouteData | null): void
+  +location: Location | null
+  +allReports: Report[]
+  +selectedReport: Report | null
+  +zoomLevel: number
+  +loading: boolean
+  +placeSuggestions: PlaceSuggestion[]
+  +isSearching: boolean
+  +selectedPlaceLocation: PlaceLocation | null
+  +routeData: RouteData | null
+  +isAdmin: boolean
+  +searchText: string
+}
+
+class useProfile {
+  +loadUser(): Promise<void>
+  +goToEdit(): void
+  +goToChangePassword(): void
+  +logout(): Promise<void>
+  +checkIsAdmin(): Promise<void>
+  +onTabPress(tab: TabType): void
+  +control: Control
+  +loading: boolean
+  +activeTab: TabType
+  +isAdmin: boolean
+}
+
+class useEditProfile {
+  +loadUser(): Promise<void>
+  +resolveUpdate(): Promise<void>
+  +pickImage(): Promise<void>
+  +uploadImageToSupabase(uri: string, userId: string): Promise<string | null>
+  +backToMain(): void
+  +control: Control
+  +loading: boolean
+  +imageFile: string | null
+}
+
+class useChangePassword {
+  +loadUser(): Promise<void>
+  +resolveUpdate(): Promise<void>
+  +backToProfile(): void
+  +control: Control
+  +loading: boolean
+}
+
+class useReportDetail {
+  +fetchReport(id: string): Promise<void>
+  +updateReport(): Promise<void>
+  +takePhoto(): Promise<void>
+  +uploadImage(uri: string, reportId: string): Promise<string | null>
+  +cancelEdit(): void
+  +setForm(form: UpdateReportInput): void
+  +setIsEditing(editing: boolean): void
+  +laporan: Report | null
+  +loading: boolean
+  +uploadingImage: boolean
+  +isEditing: boolean
+  +form: UpdateReportInput
+}
+
+class useReportHistory {
+  +fetchData(): Promise<void>
+  +deleteReport(reportId: number): Promise<void>
+  +checkIsAdmin(): Promise<void>
+  +onTabPress(tab: TabType): void
+  +setSelectedId(id: number | null): void
+  +setShowConfirm(show: boolean): void
+  +setShowSuccess(show: boolean): void
+  +setIsDeleteMode(mode: boolean): void
+  +setIsSelf(self: boolean): void
+  +data: Report[]
+  +loading: boolean
+  +activeTab: TabType
+  +showConfirm: boolean
+  +showSuccess: boolean
+  +selectedId: number | null
+  +isDeleteMode: boolean
+  +isAdmin: boolean
+  +isSelf: boolean
+}
+
+class useAccUpdate {
+  +fetchData(): Promise<void>
+  +onTabPress(tab: TabType): void
+  +data: AccUpdateReport[]
+  +loading: boolean
+  +activeTab: TabType
+}
+
+class useAccUpdateDetail {
+  +fetchData(id: string): Promise<void>
+  +approveUpdate(id: string): Promise<void>
+  +rejectUpdate(id: string): Promise<void>
+  +setForm(form: AccUpdateReportInput): void
+  +laporan: AccUpdateReport | null
+  +loading: boolean
+  +form: AccUpdateReportInput
+}
+
+' ============================================
+' COMPONENT CLASSES
+' ============================================
+
+class ReportCard {
+  -id: string
+  -judul: string
+  -imageUrl: string
+  -status: LaporanStatus
+  -tanggal: string
+  -alamat: string
+  -namaPelapor: string
+  -location: Location
+  -deskripsi: string
+  +onPress: Function
+}
+
+class BottomNavBar {
+  -activeTab: TabType
+  +onTabPress(tab: TabType): void
+}
+
+class BottomNavBarAdmin {
+  -activeTab: TabType
+  +onTabPress(tab: TabType): void
+}
+
+class SuccessModal {
+  -visible: boolean
+  -message: string
+  +onClose(): void
+}
+
+class SameReportFailModal {
+  -visible: boolean
+  -message: string
+  +onClose(): void
+}
+
+' ============================================
+' RELATIONSHIPS
+' ============================================
+
+Report "1" *-- "1" Location : contains
+Report "1" --> "1" LaporanStatus : has
+Report "1" --> "1" User : created by
+CreateReportInput ..> Report : creates
+UpdateReportInput ..> Report : updates
+AccUpdateReport "1" *-- "1" Location : contains
+AccUpdateReport "1" --> "2" LaporanStatus : has (old & new)
+
+MapService ..> Location : uses
+SupabaseClient ..> User : manages
+SupabaseClient ..> Report : manages
+
+useLogin ..> SupabaseClient : uses
+useLogin ..> LoginInput : uses
+useSignup ..> SupabaseClient : uses
+useSignup ..> SignupInput : uses
+useAddReport ..> SupabaseClient : uses
+useAddReport ..> MapService : uses
+useAddReport ..> CreateReportInput : creates
+useMap ..> SupabaseClient : uses
+useMap ..> MapService : uses
+useMap ..> Report : manages
+useMap ..> TabType : uses
+useProfile ..> SupabaseClient : uses
+useProfile ..> User : manages
+useProfile ..> TabType : uses
+useEditProfile ..> SupabaseClient : uses
+useEditProfile ..> User : updates
+useChangePassword ..> SupabaseClient : uses
+useReportDetail ..> SupabaseClient : uses
+useReportDetail ..> Report : manages
+useReportDetail ..> UpdateReportInput : uses
+useReportHistory ..> SupabaseClient : uses
+useReportHistory ..> Report : manages
+useReportHistory ..> TabType : uses
+useAccUpdate ..> SupabaseClient : uses
+useAccUpdate ..> AccUpdateReport : manages
+useAccUpdate ..> TabType : uses
+useAccUpdateDetail ..> SupabaseClient : uses
+useAccUpdateDetail ..> AccUpdateReport : manages
+useAccUpdateDetail ..> AccUpdateReportInput : uses
+
+ReportCard ..> Report : displays
+BottomNavBar ..> TabType : uses
+BottomNavBarAdmin ..> TabType : uses
+SuccessModal ..> useAddReport : used by
+SameReportFailModal ..> useAddReport : used by
+
+@enduml

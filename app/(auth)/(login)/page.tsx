@@ -16,7 +16,8 @@ export default function LoginPage() {
     showSameReportModal,
     failMessage,
     handleCloseModal,
-    handleCloseSameReportModal
+    handleCloseSameReportModal,
+    isLoading
   } = useLogin();
 
   return (
@@ -25,57 +26,73 @@ export default function LoginPage() {
       <View style={styles.container}>
         <Text style={styles.title}>Hai, Selamat Datang!</Text>
 
-        <Controller
-          control={control}
-          name="email"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Email"
-                value={field.value}
-                onChangeText={field.onChange}
-                style={styles.input}
-                keyboardType="email-address"
-              />
-              {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
-            </>
-          )}
-        />
-
-        <Controller
-          control={control}
-          name="password"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Password"
-                secureTextEntry
-                value={field.value}
-                onChangeText={field.onChange}
-                style={styles.input}
-              />
-              {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
-            </>
-          )}
-        />
-
-        <TouchableOpacity onPress={() =>  handleSubmit(validateLogin)()}
-        
-          style={styles.loginButton}>
-          <Text style={styles.loginText}>Masuk</Text>
-        </TouchableOpacity>
-
-        <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
-          <Text style={styles.signupText}>Belum punya akun? Buat akun baru</Text>
-        </TouchableOpacity>
-
-      </View>
-
-      <SameReportFailModal
-        visible={showSameReportModal}
-        message={failMessage}
-        onClose={handleCloseSameReportModal}
+      <Controller
+        control={control}
+        name="email"
+        render={({ field }) => (
+          <>
+            <TextInput
+              placeholder="Email"
+              placeholderTextColor="#999"
+              value={field.value || ""}
+              onChangeText={field.onChange}
+              style={styles.input}
+              keyboardType="email-address"
+              autoCapitalize="none"
+            />
+            {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
+          </>
+        )}
       />
+
+      <Controller
+        control={control}
+        name="password"
+        render={({ field }) => (
+          <>
+            <TextInput
+              placeholder="Password"
+              placeholderTextColor="#999"
+              secureTextEntry
+              value={field.value || ""}
+              onChangeText={field.onChange}
+              style={styles.input}
+              autoCapitalize="none"
+            />
+            {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
+          </>
+        )}
+      />
+
+      <TouchableOpacity 
+        onPress={() => {
+          try {
+            handleSubmit(validateLogin)();
+          } catch (error) {
+            console.log("Button press error:", error);
+          }
+        }} 
+        style={styles.loginButton}
+        disabled={isLoading}
+      >
+        <Text style={styles.loginText}>{isLoading ? "Loading..." : "Masuk"}</Text>
+      </TouchableOpacity>
+
+      <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
+        <Text style={styles.signupText}>Buat Akun Baru</Text>
+      </TouchableOpacity>
+    </View>
+    <SuccessModal
+            visible={showSuccessModal}
+            message="Perubahan berhasil disimpan dan menunggu persetujuan."
+            onClose={handleCloseModal}
+          />
+          
+          <SameReportFailModal
+            visible={showSameReportModal}
+            message={failMessage}
+            onClose={handleCloseSameReportModal}
+          />
     </>
   );
 }
@@ -92,6 +109,7 @@ const styles = StyleSheet.create({
     fontWeight: "600",
     marginBottom: 32,
     textAlign: "center",
+    color: "#000000",
   },
   input: {
     borderWidth: 1,
@@ -100,6 +118,8 @@ const styles = StyleSheet.create({
     paddingHorizontal: 16,
     paddingVertical: 12,
     marginBottom: 12,
+    backgroundColor: "#ffffff",
+    color: "#000000",
   },
   error: {
     color: "red",

@@ -1,5 +1,3 @@
-"use client";
-
 import { supabase } from "@/lib/supabase";
 import { SignupInput, signupSchema } from "@/schema/signup-schema";
 import { zodResolver } from "@hookform/resolvers/zod";

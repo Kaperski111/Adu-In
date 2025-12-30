@@ -1,17 +1,20 @@
 import { supabase } from "@/lib/supabase";
-import { LaporanStatus, Report, UpdateReportInput } from "@/model/report/report-entity";
+import { LaporanStatus, Report, UpdateReportInput } from "../../../model/report/report-entity";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
+import { Alert } from "react-native";
 
 export default function useReportDetail() {
     const { id } = useLocalSearchParams();
     const [laporan, setLaporan] = useState<Report | null>(null);
+    const [originalImageUrl, setOriginalImageUrl] = useState<string>(""); // Simpan imageUrl asli
     const [loading, setLoading] = useState(true);
     const [uploadingImage, setUploadingImage] = useState(false);
     const [isEditing, setIsEditing] = useState(false);
     const [showSuccessModal, setShowSuccessModal] = useState(false);
     const [showSameReportModal, setShowSameReportModal] = useState(false);
+    const [failMessage, setFailMessage] = useState<string>("");
 
     const [form, setForm] = useState<UpdateReportInput>({
         namaPelapor: "",
@@ -48,6 +51,7 @@ export default function useReportDetail() {
         };
 
         setLaporan(mapped);
+        setOriginalImageUrl(mapped.imageUrl); // Simpan imageUrl asli
         setForm({
             namaPelapor: mapped.namaPelapor,
             judul: mapped.judul,
@@ -59,25 +63,64 @@ export default function useReportDetail() {
     };
 
     const uploadImage = async (uri: string, reportId: string) => {
-        const response = await fetch(uri);
-        const blob = await response.blob();
+        try {
+            // Cek apakah user sudah authenticated
+            const { data: { user }, error: authError } = await supabase.auth.getUser();
+            console.log("[uploadImage] User check:", { user: user?.id, authError });
+            
+            if (authError || !user) {
+                console.error("[uploadImage] User not authenticated:", authError);
+                return null;
+            }
 
-        const filename = `report_${reportId}_${Date.now()}.jpg`;
+            // Convert URI foto ke ArrayBuffer untuk upload (React Native compatible)
+            console.log("[uploadImage] Fetching image from URI:", uri);
+            const response = await fetch(uri);
+            const arrayBuffer = await response.arrayBuffer();
+            console.log("[uploadImage] ArrayBuffer size:", arrayBuffer.byteLength);
+            
+            // Generate unique filename dengan path (sama dengan addreport)
+            const fileExt = uri.split('.').pop() || 'jpg';
+            const fileName = `${user.id}_${Date.now()}.${fileExt}`;
+            const filePath = `reports/${fileName}`;
+            console.log("[uploadImage] Uploading to path:", filePath);
 
-        const { error } = await supabase.storage
-            .from("reports")
-            .upload(filename, blob, {
-                contentType: "image/jpeg",
-                upsert: true,
-            });
+            // Upload ke Supabase Storage (pakai ArrayBuffer untuk React Native)
+            const { data: uploadData, error: uploadError } = await supabase.storage
+                .from('reports')
+                .upload(filePath, arrayBuffer, {
+                    contentType: `image/${fileExt}`,
+                    upsert: false,
+                });
 
-        if (error) return null;
+            if (uploadError) {
+                console.error("[uploadImage] Upload error:", uploadError);
+                console.error("[uploadImage] Error details:", {
+                    message: uploadError.message,
+                    statusCode: uploadError.statusCode,
+                    error: uploadError.error
+                });
+                // Log lebih detail untuk debugging RLS issue
+                if (uploadError.message?.includes("row-level security") || uploadError.message?.includes("RLS")) {
+                    console.error("[uploadImage] RLS Policy Error: Pastikan user sudah login dan RLS policy di Supabase Storage bucket 'reports' mengizinkan INSERT untuk authenticated users");
+                    console.error("[uploadImage] Current user ID:", user.id);
+                }
+                return null;
+            }
 
-        const { data } = supabase.storage
-            .from("reports")
-            .getPublicUrl(filename);
+            console.log("[uploadImage] Upload successful:", uploadData);
 
-        return data.publicUrl;
+            // Get public URL dari uploaded file
+            const { data: urlData } = supabase.storage
+                .from('reports')
+                .getPublicUrl(filePath);
+
+            console.log("[uploadImage] Public URL:", urlData.publicUrl);
+            return urlData.publicUrl;
+        } catch (err) {
+            console.error("[uploadImage] General error:", err);
+            return null;
+        }
     };
 
 
@@ -104,7 +147,58 @@ export default function useReportDetail() {
         if (!uploadedUrl) return;
 
         setForm(prev => ({ ...prev, imageUrl: uploadedUrl }));
-        setLaporan(prev => prev ? { ...prev, imageUrl: uploadedUrl } : prev);
+        // Jangan update laporan.imageUrl di takePhoto juga, biarkan tetap asli
+    };
+
+    // Handler untuk saat status berubah - trigger camera otomatis
+    const handleStatusChange = async (newStatus: LaporanStatus) => {
+        if (!laporan) return;
+
+        // Simpan status asli laporan untuk fallback jika user cancel atau upload gagal
+        const originalStatus = laporan.status;
+
+        // Set status baru dulu
+        setForm(prev => ({ ...prev, status: newStatus }));
+
+        // Request camera permission
+        const permission = await ImagePicker.requestCameraPermissionsAsync();
+        if (!permission.granted) {
+            Alert.alert("Izin Diperlukan", "Akses kamera diperlukan untuk mengambil foto");
+            // Reset status ke status asli jika permission ditolak
+            setForm(prev => ({ ...prev, status: originalStatus }));
+            return;
+        }
+
+        // Launch camera
+        const result = await ImagePicker.launchCameraAsync({
+            allowsEditing: true,
+            aspect: [4, 3],
+            quality: 0.7,
+        });
+
+        // Jika user cancel camera, reset status ke status asli
+        if (result.canceled) {
+            setForm(prev => ({ ...prev, status: originalStatus }));
+            return;
+        }
+
+        // Upload foto baru
+        setUploadingImage(true);
+        const uri = result.assets[0].uri;
+        const uploadedUrl = await uploadImage(uri, laporan.id);
+        setUploadingImage(false);
+
+        // Jika upload gagal, show fail modal dan reset status ke status asli
+        if (!uploadedUrl) {
+            setFailMessage("Gagal mengunggah foto");
+            setShowSameReportModal(true);
+            setForm(prev => ({ ...prev, status: originalStatus }));
+            return;
+        }
+
+        // Jika berhasil, set foto baru ke form (tapi jangan update laporan.imageUrl agar old_image_url tetap benar)
+        setForm(prev => ({ ...prev, imageUrl: uploadedUrl }));
+        // Jangan update laporan.imageUrl agar old_image_url tetap menggunakan imageUrl asli
     };
 
     const updateReport = async () => {
@@ -131,13 +225,15 @@ export default function useReportDetail() {
         }
 
         if (existingUpdate) {
+            setFailMessage("Sudah ada perubahan yang sama dan masih menunggu persetujuan.");
             setShowSameReportModal(true);
             return;
         }
 
         const payload = {
             report_id: laporan.id,
-            old_image_url: laporan.imageUrl,
+            // Gunakan originalImageUrl sebagai old_image_url (foto asli sebelum update)
+            old_image_url: originalImageUrl || laporan.imageUrl,
             new_image_url: form.imageUrl,
             old_status: laporan.status,
             new_status: form.status,
@@ -172,6 +268,7 @@ export default function useReportDetail() {
 
     const handleCloseSameReportModal = () => {
         setShowSameReportModal(false);
+        setFailMessage(""); // Reset message saat modal ditutup
     };
 
     useEffect(() => {
@@ -187,11 +284,13 @@ export default function useReportDetail() {
         setIsEditing,
         uploadingImage,
         takePhoto,
+        handleStatusChange,
         updateReport,
         cancelEdit,
         showSuccessModal,
         handleCloseModal,
         showSameReportModal,
         handleCloseSameReportModal,
+        failMessage,
     };
 }

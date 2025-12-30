@@ -1,5 +1,6 @@
 import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
+import { LaporanStatus } from "@/model/report/report-entity";
 import { Picker } from "@react-native-picker/picker";
 import { Stack, router } from "expo-router";
 import React from "react";
@@ -27,12 +28,14 @@ export default function ReportDetail() {
         setIsEditing,
         uploadingImage,
         takePhoto,
+        handleStatusChange,
         updateReport,
         cancelEdit,
         showSuccessModal,
         handleCloseModal,
         showSameReportModal,
         handleCloseSameReportModal,
+        failMessage,
     } = useReportDetail();
 
 
@@ -141,7 +144,15 @@ export default function ReportDetail() {
                         <Picker
                             enabled={isEditing}
                             selectedValue={form.status}
-                            onValueChange={(v) => setForm({ ...form, status: v })}
+                            onValueChange={(v) => {
+                                // Trigger camera jika status berbeda dari status asli laporan
+                                if (v !== laporan.status) {
+                                    handleStatusChange(v as LaporanStatus);
+                                } else {
+                                    // Jika kembali ke status asli, reset form
+                                    setForm({ ...form, status: v, imageUrl: laporan.imageUrl });
+                                }
+                            }}
                         >
                             <Picker.Item label="Pending" value="PENDING" />
                             <Picker.Item label="On Progress" value="ON PROGRESS" />
@@ -177,7 +188,7 @@ export default function ReportDetail() {
 
             <SameReportFailModal
                 visible={showSameReportModal}
-                message="Sudah ada perubahan yang sama dan masih menunggu persetujuan."
+                message={failMessage || "Terjadi kesalahan"}
                 onClose={handleCloseSameReportModal}
             />
         </>

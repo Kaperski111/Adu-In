@@ -63,7 +63,7 @@ export default function ReportDetail() {
                         <View style={{ width: 24 }} />
                     </View>
 
-                    <View>
+                    <View style={styles.imageContainer}>
                         <View>
                             <Text style={styles.label}>Gambar Lama</Text>
                             <Image source={{ uri: laporan.imageUrlLama }} style={styles.bgImage} />
@@ -210,10 +210,14 @@ const styles = StyleSheet.create({
         resizeMode: "contain"
     },
 
+    imageContainer: {
+        paddingHorizontal: 20,
+        width: "100%",
+    },
     bgImage: {
-        width: 380,
-        height: 285,
-        borderRadius: 14,
+        width: "100%",
+        height: 200,
+        borderRadius: 12,
         borderWidth: 2,
         marginBottom: 20,
         borderColor: "#fff",

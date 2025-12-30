@@ -1,0 +1,74 @@
+@startuml Sequence Diagram - Register
+title Sequence Diagram - Fitur Register
+hide footbox
+
+actor User
+participant "SignupPage" as SignupPage
+participant "<<control>>\nuseSignup" as useSignup
+participant "<<control>>\nsignupSchema" as Schema
+participant "<<entity>>\nSupabase Auth" as SupabaseAuth
+participant "<<entity>>\nSupabase Database" as SupabaseDB
+
+User -> SignupPage: Mengisi form register\n(email, username, password, confirm)
+activate SignupPage
+deactivate SignupPage
+
+User -> SignupPage: Klik "Buat Akun"
+activate SignupPage
+SignupPage -> useSignup: handleSubmit(handleSignup)
+activate useSignup
+
+useSignup -> Schema: Validasi data\n(email, username, password, confirm)
+activate Schema
+Schema --> useSignup: Validation result
+deactivate Schema
+
+alt Validation Failed
+    useSignup --> SignupPage: Return errors
+    deactivate useSignup
+    SignupPage --> User: Tampilkan error message
+    deactivate SignupPage
+else Validation Success
+    useSignup -> SupabaseDB: Check email exists
+    activate SupabaseDB
+    SupabaseDB --> useSignup: existingUser result
+    deactivate SupabaseDB
+    
+    alt Email Already Exists
+        useSignup --> SignupPage: Return error
+        deactivate useSignup
+        SignupPage --> User: Alert "Email sudah terdaftar"
+        deactivate SignupPage
+    else Email Not Exists
+        useSignup -> SupabaseAuth: signUp(email, password)
+        activate SupabaseAuth
+        SupabaseAuth --> useSignup: authData (user, session)
+        deactivate SupabaseAuth
+        
+        alt Auth Signup Failed
+            useSignup --> SignupPage: Return error
+            deactivate useSignup
+            SignupPage --> User: Alert error message
+            deactivate SignupPage
+        else Auth Signup Success
+            useSignup -> SupabaseDB: INSERT user data
+            activate SupabaseDB
+            SupabaseDB --> useSignup: Insert result
+            deactivate SupabaseDB
+            
+            alt Database Insert Failed
+                useSignup --> SignupPage: Return error
+                deactivate useSignup
+                SignupPage --> User: Alert "Failed to save user data"
+                deactivate SignupPage
+            else Database Insert Success
+                useSignup --> SignupPage: Success
+                deactivate useSignup
+                SignupPage --> User: Alert "Account berhasil dibuat!"\nRedirect ke Login Page
+                deactivate SignupPage
+            end
+        end
+    end
+end
+
+@enduml

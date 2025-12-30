@@ -59,7 +59,20 @@ export const useLogin = () => {
 
             if (error) {
                 console.log("Login error:", error);
-                setFailMessage(error.message || "Email atau Password salah");
+                // Translate common Supabase error messages to Indonesian
+                let errorMsg = "Email atau Password salah";
+                if (error.message) {
+                    if (error.message.includes("Invalid login credentials") || error.message.includes("invalid")) {
+                        errorMsg = "Email atau Password salah";
+                    } else if (error.message.includes("Email not confirmed")) {
+                        errorMsg = "Email belum dikonfirmasi";
+                    } else if (error.message.includes("User not found")) {
+                        errorMsg = "User tidak ditemukan";
+                    } else {
+                        errorMsg = "Email atau Password salah";
+                    }
+                }
+                setFailMessage(errorMsg);
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
@@ -87,7 +100,7 @@ export const useLogin = () => {
                 const userString = JSON.stringify(user);
                 
                 if (!sessionString || !userString) {
-                    throw new Error("Failed to stringify session or user");
+                    throw new Error("Gagal memproses data session");
                 }
                 
                 await AsyncStorage.setItem("supabase_session", sessionString);
@@ -130,7 +143,18 @@ export const useLogin = () => {
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);
-            setFailMessage(err?.message || "Login gagal");
+            // Translate error messages to Indonesian
+            let errorMsg = "Login gagal";
+            if (err?.message) {
+                if (err.message.includes("stringify")) {
+                    errorMsg = "Gagal memproses data session";
+                } else if (err.message.includes("Invalid login credentials") || err.message.includes("invalid")) {
+                    errorMsg = "Email atau Password salah";
+                } else {
+                    errorMsg = "Login gagal";
+                }
+            }
+            setFailMessage(errorMsg);
             setShowSameReportModal(true);
             setIsLoading(false);
         }

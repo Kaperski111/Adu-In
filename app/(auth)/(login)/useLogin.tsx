@@ -35,7 +35,7 @@ export const useLogin = () => {
             setIsLoading(true);
             
             if (!data || !data.email || !data.password) {
-                setFailMessage("Email and password are required");
+                setFailMessage("Email dan password harus diisi");
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
@@ -45,7 +45,7 @@ export const useLogin = () => {
             const password = data.password;
 
             if (!email || !password) {
-                setFailMessage("Email and password are required");
+                setFailMessage("Email dan password harus diisi");
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
@@ -59,14 +59,14 @@ export const useLogin = () => {
 
             if (error) {
                 console.log("Login error:", error);
-                setFailMessage(error.message || "Email or Password is incorrect");
+                setFailMessage(error.message || "Email atau Password salah");
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
             }
 
             if (!authData || !authData.session || !authData.user) {
-                setFailMessage("Login failed: Invalid response");
+                setFailMessage("Login gagal: Respon tidak valid");
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
@@ -76,7 +76,7 @@ export const useLogin = () => {
             const user = authData.user;
 
             if (!session || !user) {
-                setFailMessage("Login failed: Missing session or user data");
+                setFailMessage("Login gagal: Data session atau user tidak ditemukan");
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
@@ -94,7 +94,7 @@ export const useLogin = () => {
                 await AsyncStorage.setItem("currentUser", userString);
             } catch (storageError: any) {
                 console.log("Storage error:", storageError);
-                setFailMessage(storageError?.message || "Failed to save session");
+                setFailMessage(storageError?.message || "Gagal menyimpan session");
                 setShowSameReportModal(true);
                 setIsLoading(false);
                 return;
@@ -123,14 +123,14 @@ export const useLogin = () => {
                 }, 100);
             } catch (routerError: any) {
                 console.log("Router error:", routerError);
-                setFailMessage(routerError?.message || "Failed to navigate");
+                setFailMessage(routerError?.message || "Gagal melakukan navigasi");
                 setShowSameReportModal(true);
                 setIsLoading(false);
             }
 
         } catch (err: any) {
             console.log("Supabase Login Error:", err);
-            setFailMessage(err?.message || "Login failed");
+            setFailMessage(err?.message || "Login gagal");
             setShowSameReportModal(true);
             setIsLoading(false);
         }

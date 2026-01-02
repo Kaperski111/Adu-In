@@ -82,7 +82,6 @@ export default function useReportHistory() {
                     .select("*, user:users(id, username)")
                     .order("id", { ascending: false });
                     
-                    console.log("Cek nama username", res)
                 if (error) {
                     console.log("Admin gagal fetch data report:", error);
                     return;

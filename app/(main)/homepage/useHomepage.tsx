@@ -231,7 +231,6 @@ export function useMap() {
           cost,
         };
         
-        console.log("✅ Route retrieved:", result);
         return result;
       } else {
         console.error("❌ Directions API error:", data.status, data.error_message || "");
@@ -366,7 +365,6 @@ export function useMap() {
         reports.every((r, i) => allReports[i]?.id === r.id);
 
       if (same) {
-        console.log("⚠️ Reports unchanged, skip update");
         return;
       }
 

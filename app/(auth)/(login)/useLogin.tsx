@@ -168,6 +168,11 @@ export const useLogin = () => {
         setShowSameReportModal(false);
     };
 
+    const handleForgotPassword = () => {
+        router.push("/(auth)/(forgotpassword)/page");
+    };
+
+
     return{
         validateLogin,
         control,
@@ -179,6 +184,7 @@ export const useLogin = () => {
         failMessage,
         handleCloseModal,
         handleCloseSameReportModal,
-        isLoading
+        isLoading,
+        handleForgotPassword
     };
 }

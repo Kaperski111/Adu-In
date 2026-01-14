@@ -17,7 +17,8 @@ export default function LoginPage() {
     failMessage,
     handleCloseModal,
     handleCloseSameReportModal,
-    isLoading
+    isLoading,
+    handleForgotPassword
   } = useLogin();
 
   return (
@@ -63,6 +64,12 @@ export default function LoginPage() {
           </>
         )}
       />
+      <TouchableOpacity
+        onPress={handleForgotPassword}
+        style={styles.forgotPasswordContainer}
+      >
+        <Text style={styles.forgotPasswordText}>Lupa password?</Text>
+      </TouchableOpacity>
 
       <TouchableOpacity 
         onPress={() => {
@@ -82,17 +89,17 @@ export default function LoginPage() {
         <Text style={styles.signupText}>Buat Akun Baru</Text>
       </TouchableOpacity>
     </View>
-    <SuccessModal
-            visible={showSuccessModal}
-            message="Perubahan berhasil disimpan dan menunggu persetujuan."
-            onClose={handleCloseModal}
-          />
-          
-          <SameReportFailModal
-            visible={showSameReportModal}
-            message={failMessage}
-            onClose={handleCloseSameReportModal}
-          />
+      <SuccessModal
+        visible={showSuccessModal}
+        message="Perubahan berhasil disimpan dan menunggu persetujuan."
+        onClose={handleCloseModal}
+      />
+            
+      <SameReportFailModal
+        visible={showSameReportModal}
+        message={failMessage}
+        onClose={handleCloseSameReportModal}
+      />
     </>
   );
 }
@@ -150,5 +157,14 @@ const styles = StyleSheet.create({
     textAlign: "center",
     color: "#2563eb",
     fontWeight: "600",
+  },
+  forgotPasswordContainer: {
+    alignSelf: "flex-end",
+    marginBottom: 20,
+  },
+
+  forgotPasswordText: {
+    fontSize: 12,
+    color: "#007AFF",
   },
 });

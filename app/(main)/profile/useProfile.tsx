@@ -30,14 +30,14 @@ export function useProfile() {
         }
     );
 
-      const [isAdmin, setIsAdmin] = useState(false);
+    const [isAdmin, setIsAdmin] = useState(false);
 
     const checkIsAdmin = async () => {
         try {
             const storedUser = await AsyncStorage.getItem("currentUser");
 
             if (!storedUser) {
-                
+
                 setIsAdmin(false);
                 return;
             }
@@ -51,9 +51,9 @@ export function useProfile() {
                 .single();
 
             if (error) {
-            console.log(error);
-            setIsAdmin(false);
-            return;
+                console.log(error);
+                setIsAdmin(false);
+                return;
             }
 
             setIsAdmin(data.access_rank === 1);
@@ -99,14 +99,19 @@ export function useProfile() {
     const goToEdit = () => router.push("/(main)/profile/edit/page");
     const goToChangePassword = () => router.push("/(main)/profile/changePassword/page");
     const logout = async () => {
-    try {
+        try {
             await supabase.auth.signOut();
 
             await AsyncStorage.removeItem("currentUser");
             await AsyncStorage.removeItem("userUsername");
 
             setShowSuccessModal(true);
-            router.replace("/(auth)/(login)/page");
+            // router.replace("/(auth)/(login)/page");
+            setTimeout(() => {
+                router.dismissAll();
+                router.replace("/(auth)/(login)/page");
+            }, 300);
+
 
         } catch (error) {
             console.log("Logout error:", error);

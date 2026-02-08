@@ -58,6 +58,7 @@ export default function Index() {
   }
 
   return <Redirect href="/(auth)/(login)/page" />;
+  // return <Redirect href="/resetpassword/page" />;
 }
 
 const styles = StyleSheet.create({

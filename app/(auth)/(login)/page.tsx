@@ -26,7 +26,8 @@ export default function LoginPage() {
       <Stack.Screen options={{ headerShown: false }} />
       <View style={styles.container}>
         <Text style={styles.title}>Hai, Selamat Datang!</Text>
-
+        
+{/* <Link href={{ pathname: "resetpassword" }}>Go</Link> */}
       <Controller
         control={control}
         name="email"

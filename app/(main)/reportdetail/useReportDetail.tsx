@@ -1,9 +1,9 @@
 import { supabase } from "@/lib/supabase";
-import { LaporanStatus, Report, UpdateReportInput } from "../../../model/report/report-entity";
 import * as ImagePicker from "expo-image-picker";
 import { useLocalSearchParams } from "expo-router";
 import { useEffect, useState } from "react";
 import { Alert } from "react-native";
+import { LaporanStatus, Report, UpdateReportInput } from "../../../model/report/report-entity";
 
 export default function useReportDetail() {
     const { id } = useLocalSearchParams();
@@ -97,8 +97,8 @@ export default function useReportDetail() {
                 console.error("[uploadImage] Upload error:", uploadError);
                 console.error("[uploadImage] Error details:", {
                     message: uploadError.message,
-                    statusCode: uploadError.statusCode,
-                    error: uploadError.error
+                    // statusCode: uploadError.statusCode,
+                    // error: uploadError.error
                 });
                 // Log lebih detail untuk debugging RLS issue
                 if (uploadError.message?.includes("row-level security") || uploadError.message?.includes("RLS")) {

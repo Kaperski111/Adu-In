@@ -27,14 +27,13 @@ export const useForgotPassword = () => {
             const { error } = await supabase.auth.resetPasswordForEmail(
                 data.email,
                 {
-                redirectTo: "testapp://auth/resetpassword",
+                redirectTo: "testapp://resetpassword/page",
                 }
             );
 
             if (error) throw error;
 
             setShowSuccessModal(true);
-            router.replace("/(auth)/(login)/page");
         } catch (err: any) {
             setShowSameReportModal(true);
         } finally {
@@ -44,6 +43,7 @@ export const useForgotPassword = () => {
 
     const handleCloseModal = () => {
         setShowSuccessModal(false);
+        router.replace("/(auth)/(login)/page");
     };
 
     const handleCloseSameReportModal = () => {

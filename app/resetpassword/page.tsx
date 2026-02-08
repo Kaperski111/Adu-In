@@ -1,11 +1,12 @@
 import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
-import { Stack } from "expo-router";
+import { Stack, useLocalSearchParams } from "expo-router";
 import { Controller } from "react-hook-form";
 import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useResetPassword } from "./useResetPassword";
 
-export default function ResetPasswordPage({ searchParams }: { searchParams: Record<string, string | undefined> }) {
+export default function ResetPasswordPage() {
+    const searchParams = useLocalSearchParams<Record<string, string>>();
     const {
         control,
         handleSubmit,
@@ -70,13 +71,13 @@ export default function ResetPasswordPage({ searchParams }: { searchParams: Reco
 
         <SuccessModal
             visible={showSuccessModal}
-            message="Silahkan cek email anda"
+            message="Password berhasil diganti"
             onClose={handleCloseModal}
         />
                           
         <SameReportFailModal
             visible={showSameReportModal}
-            message={"Gagal dalam mengirim email, Apakah anda sudah mendaftar?"}
+            message={"Password gagal diganti"}
             onClose={handleCloseSameReportModal}
         />
         </>

@@ -4,18 +4,17 @@ import { zodResolver } from "@hookform/resolvers/zod";
 import { useRouter } from "expo-router";
 import { useEffect, useState } from "react";
 import { useForm } from "react-hook-form";
-import { Alert } from "react-native";
 
 export const useResetPassword = (searchParams: Record<string, string | undefined>) => {
   const router = useRouter();
   const accessToken = searchParams.access_token;
+  const refreshToken = searchParams.refresh_token;
   const type = searchParams.type;
 
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
   const [showSameReportModal, setShowSameReportModal] = useState(false);
 
-  // React Hook Form dengan Zod
   const {
     control,
     handleSubmit,
@@ -28,18 +27,23 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
     },
   });
 
-  // Event PASSWORD_RECOVERY agar session ready
   useEffect(() => {
-    const { data: listener } = supabase.auth.onAuthStateChange((event) => {
-      if (event === "PASSWORD_RECOVERY") {
-        console.log("Recovery session siap");
+    const initRecoverySession = async () => {
+      if (type === "recovery" && accessToken && refreshToken) {
+        const { error } = await supabase.auth.setSession({
+          access_token: accessToken,
+          refresh_token: refreshToken,
+        });
+
+        if (error) {
+          setShowSameReportModal(true);
+        }
       }
-    });
+    };
 
-    return () => listener.subscription.unsubscribe();
-  }, []);
+    initRecoverySession();
+  }, [accessToken, refreshToken, type]);
 
-  // Submit handler
   const onSubmit = async (data: ResetPasswordForm) => {
     try {
       setIsLoading(true);
@@ -49,14 +53,16 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
 
       setShowSuccessModal(true);
     } catch (err: any) {
-      Alert.alert("Gagal", err.message);
       setShowSameReportModal(true);
     } finally {
       setIsLoading(false);
     }
   };
 
-  const handleCloseModal = () => setShowSuccessModal(false);
+  const handleCloseModal = () => {
+    setShowSuccessModal(false);
+    router.replace("/(auth)/(login)/page");
+  }
   const handleCloseSameReportModal = () => setShowSameReportModal(false);
 
   return {

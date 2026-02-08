@@ -231,7 +231,6 @@ export function useMap() {
           cost,
         };
         
-        console.log("✅ Route retrieved:", result);
         return result;
       } else {
         console.error("❌ Directions API error:", data.status, data.error_message || "");
@@ -315,14 +314,35 @@ export function useMap() {
         return;
       }
 
-      // Transform data
+      // Hitung waktu 1 hari yang lalu (dalam milliseconds)
+      const oneDayAgo = new Date();
+      oneDayAgo.setDate(oneDayAgo.getDate() - 1);
+      const oneDayAgoMs = oneDayAgo.getTime();
+
+      // Transform data dan filter
       const reports: Report[] = (data || [])
-        .filter((report: any) =>
-          report.latitude != null &&
-          report.longitude != null &&
-          !isNaN(report.latitude) &&
-          !isNaN(report.longitude)
-        )
+        .filter((report: any) => {
+          // Filter koordinat yang valid
+          const hasValidCoordinates = 
+            report.latitude != null &&
+            report.longitude != null &&
+            !isNaN(report.latitude) &&
+            !isNaN(report.longitude);
+
+          if (!hasValidCoordinates) return false;
+
+          // Filter: Jika status DONE dan sudah lebih dari 1 hari, exclude dari list
+          if (report.status === "DONE") {
+            const reportDate = new Date(report.tanggal);
+            const reportDateMs = reportDate.getTime();
+            // Jika laporan DONE lebih dari 1 hari yang lalu, jangan tampilkan
+            if (reportDateMs < oneDayAgoMs) {
+              return false;
+            }
+          }
+
+          return true;
+        })
         .map((report: any) => ({
           id: report.id,
           namaPelapor: report.nama_pelapor,
@@ -345,7 +365,6 @@ export function useMap() {
         reports.every((r, i) => allReports[i]?.id === r.id);
 
       if (same) {
-        console.log("⚠️ Reports unchanged, skip update");
         return;
       }
 

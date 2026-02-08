@@ -5,8 +5,8 @@ import addReportIcon from "../../assets/images/addReportIcon.png";
 import historyIcon from "../../assets/images/historyIcon.png";
 import homeIcon from "../../assets/images/homeIcon.png";
 import underlineIcon from "../../assets/images/underlineIcon.png";
-import userIcon from "../../assets/images/userIcon.png";
 import userAdminIcon from "../../assets/images/userAdminIcon.png";
+import userIcon from "../../assets/images/userIcon.png";
 
 type BottomNavBarProps = {
   activeTab: TabType;
@@ -92,7 +92,7 @@ export default function BottomNavBar({ activeTab, onTabPress }: BottomNavBarProp
 const styles = StyleSheet.create({
   container: {
     position: "absolute",
-    bottom: 30,
+    bottom: 50,
     left: 0,
     right: 0,
     alignItems: "center",

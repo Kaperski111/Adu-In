@@ -25,12 +25,19 @@ export default function useReportDetail() {
     });
 
     const fetchReport = async () => {
-        if (!id) return;
+        if (!id) {
+            console.error("[fetchReport] No ID provided");
+            setLoading(false);
+            return;
+        }
+
+        // Pastikan id adalah string atau number
+        const reportId = typeof id === 'string' ? id : Array.isArray(id) ? id[0] : String(id);
 
         const { data, error } = await supabase
             .from("reports")
             .select("*")
-            .eq("id", id)
+            .eq("id", reportId)
             .single();
 
         if (error || !data) {
@@ -97,8 +104,7 @@ export default function useReportDetail() {
                 console.error("[uploadImage] Upload error:", uploadError);
                 console.error("[uploadImage] Error details:", {
                     message: uploadError.message,
-                    // statusCode: uploadError.statusCode,
-                    // error: uploadError.error
+                    name: uploadError.name
                 });
                 // Log lebih detail untuk debugging RLS issue
                 if (uploadError.message?.includes("row-level security") || uploadError.message?.includes("RLS")) {
@@ -177,77 +183,101 @@ export default function useReportDetail() {
         });
 
         // Jika user cancel camera, reset status ke status asli
-        if (result.canceled) {
+        if (result.canceled || !result.assets || result.assets.length === 0) {
             setForm(prev => ({ ...prev, status: originalStatus }));
             return;
         }
 
         // Upload foto baru
         setUploadingImage(true);
-        const uri = result.assets[0].uri;
-        const uploadedUrl = await uploadImage(uri, laporan.id);
-        setUploadingImage(false);
+        try {
+            const uri = result.assets[0]?.uri;
+            if (!uri) {
+                throw new Error("URI foto tidak ditemukan");
+            }
+            const uploadedUrl = await uploadImage(uri, laporan.id);
+            setUploadingImage(false);
 
-        // Jika upload gagal, show fail modal dan reset status ke status asli
-        if (!uploadedUrl) {
+            // Jika upload gagal, show fail modal dan reset status ke status asli
+            if (!uploadedUrl) {
+                setFailMessage("Gagal mengunggah foto");
+                setShowSameReportModal(true);
+                setForm(prev => ({ ...prev, status: originalStatus }));
+                return;
+            }
+
+            // Jika berhasil, set foto baru ke form (tapi jangan update laporan.imageUrl agar old_image_url tetap benar)
+            setForm(prev => ({ ...prev, imageUrl: uploadedUrl }));
+            // Jangan update laporan.imageUrl agar old_image_url tetap menggunakan imageUrl asli
+        } catch (err) {
+            console.error("[handleStatusChange] Error during upload:", err);
+            setUploadingImage(false);
             setFailMessage("Gagal mengunggah foto");
             setShowSameReportModal(true);
             setForm(prev => ({ ...prev, status: originalStatus }));
-            return;
         }
-
-        // Jika berhasil, set foto baru ke form (tapi jangan update laporan.imageUrl agar old_image_url tetap benar)
-        setForm(prev => ({ ...prev, imageUrl: uploadedUrl }));
-        // Jangan update laporan.imageUrl agar old_image_url tetap menggunakan imageUrl asli
     };
 
     const updateReport = async () => {
-        if (!laporan) return;
+        try {
+            if (!laporan) return;
 
-        if (
-            form.status === laporan.status &&
-            form.imageUrl === laporan.imageUrl
-        ) return;
+            if (
+                form.status === laporan.status &&
+                form.imageUrl === laporan.imageUrl
+            ) return;
 
-         const { data: existingUpdate, error: checkError } = await supabase
-            .from("reports_controller")
-            .select("id")
-            .eq("report_id", laporan.id)
-            .eq("old_status", laporan.status)
-            .eq("new_status", form.status)
-            .eq("status", 1)
-            .limit(1)
-            .maybeSingle();
+            const { data: existingUpdate, error: checkError } = await supabase
+                .from("reports_controller")
+                .select("id")
+                .eq("report_id", laporan.id)
+                .eq("old_status", laporan.status)
+                .eq("new_status", form.status)
+                .eq("status", 0) // Hanya cek yang masih pending (status 0), bukan yang sudah approved (1) atau rejected (2)
+                .limit(1)
+                .maybeSingle();
 
-        if (checkError) {
-            alert("Error pengecekan");
-            return;
-        }
+            if (checkError) {
+                console.error("[updateReport] Error checking existing update:", checkError);
+                setFailMessage("Terjadi kesalahan saat memeriksa data");
+                setShowSameReportModal(true);
+                return;
+            }
 
-        if (existingUpdate) {
-            setFailMessage("Sudah ada perubahan yang sama dan masih menunggu persetujuan.");
+            if (existingUpdate) {
+                setFailMessage("Sudah ada perubahan yang sama dan masih menunggu persetujuan.");
+                setShowSameReportModal(true);
+                return;
+            }
+
+            const payload = {
+                report_id: laporan.id,
+                // Gunakan originalImageUrl sebagai old_image_url (foto asli sebelum update)
+                old_image_url: originalImageUrl || laporan.imageUrl,
+                new_image_url: form.imageUrl,
+                old_status: laporan.status,
+                new_status: form.status,
+            };
+
+            const { error } = await supabase
+                .from("reports_controller")
+                .insert(payload);
+
+            if (error) {
+                console.error("[updateReport] Error inserting update:", error);
+                setFailMessage("Gagal menyimpan perubahan. Silakan coba lagi.");
+                setShowSameReportModal(true);
+                return;
+            }
+
+            setShowSuccessModal(true);
+            setIsEditing(false);
+            fetchReport();
+        } catch (err) {
+            console.error("[updateReport] Unexpected error:", err);
+            setFailMessage("Terjadi kesalahan tidak terduga. Silakan coba lagi.");
             setShowSameReportModal(true);
-            return;
         }
-
-        const payload = {
-            report_id: laporan.id,
-            // Gunakan originalImageUrl sebagai old_image_url (foto asli sebelum update)
-            old_image_url: originalImageUrl || laporan.imageUrl,
-            new_image_url: form.imageUrl,
-            old_status: laporan.status,
-            new_status: form.status,
-        };
-
-        const { error } = await supabase
-            .from("reports_controller")
-            .insert(payload);
-
-        if (error) return;
-
-        setShowSuccessModal(true);
-        setIsEditing(false);
-        fetchReport();
     };
 
     const cancelEdit = () => {

@@ -3,7 +3,7 @@ import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
 import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
-import { Image, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { Image, ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useEditProfile } from "./useEditProfile";
 
 export default function EditProfilePage() {
@@ -24,68 +24,71 @@ export default function EditProfilePage() {
     return (
         <>
         <Stack.Screen options={{ headerShown: false }} />
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+          <View style={styles.container}>
+            <View style={styles.blueBackground}>
+              <View style={styles.headerRow}>
+                <Text style={styles.headerTitle}>Profil</Text>
 
-        <View style={styles.container}>
-          {/* HEADER BIRU */}
-          <View style={styles.blueBackground}>
-            <View style={styles.headerRow}>
-              <Text style={styles.headerTitle}>Profil</Text>
+                <TouchableOpacity onPress={backToMain}>
+                  <Image source={cancelEditIcon} style={{ width: 72, height: 24 }} />
+                </TouchableOpacity>
+              </View>
 
-              <TouchableOpacity onPress={backToMain}>
-                <Image source={cancelEditIcon} style={{ width: 72, height: 24 }} />
-              </TouchableOpacity>
+              <Controller
+                control={control}
+                name="profilePicture"
+                render={({ field }) => (
+                  <TouchableOpacity onPress={pickImage}>
+                    <Image
+                      source={
+                        field.value
+                          ? { uri: field.value }
+                          : require("../../../../assets/images/Default_pfp.jpg")
+                      }
+                      style={styles.profileImage}
+                    />
+                  </TouchableOpacity>
+                )}
+              />
             </View>
 
-            {/* FOTO PROFIL */}
-            <Controller
-              control={control}
-              name="profilePicture"
-              render={({ field }) => (
-                <TouchableOpacity onPress={pickImage}>
-                  <Image
-                    source={
-                      field.value
-                        ? { uri: field.value }
-                        : require("../../../../assets/images/Default_pfp.jpg")
-                    }
-                    style={styles.profileImage}
+            <View style={styles.card}>
+              <Controller
+                control={control}
+                name="username"
+                render={({ field }) => (
+                  <TextInput
+                    style={styles.input}
+                    value={field.value}
+                    onChangeText={field.onChange}
                   />
-                </TouchableOpacity>
-              )}
-            />
+                )}
+              />
+
+              <Controller
+                control={control}
+                name="email"
+                render={({ field }) => (
+                  <TextInput
+                    style={[styles.input, styles.emailInput]}
+                    editable={false}
+                    value={field.value}
+                  />
+                )}
+              />
+
+              <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
+                <Text style={styles.updateText}>Perbarui</Text>
+              </TouchableOpacity>
+            </View>
+            
           </View>
-
-          {/* CARD PUTIH */}
-          <View style={styles.card}>
-            <Controller
-              control={control}
-              name="username"
-              render={({ field }) => (
-                <TextInput
-                  style={styles.input}
-                  value={field.value}
-                  onChangeText={field.onChange}
-                />
-              )}
-            />
-
-            <Controller
-              control={control}
-              name="email"
-              render={({ field }) => (
-                <TextInput
-                  style={[styles.input, styles.emailInput]}
-                  editable={false}
-                  value={field.value}
-                />
-              )}
-            />
-
-            <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
-              <Text style={styles.updateText}>Perbarui</Text>
-            </TouchableOpacity>
-          </View>
-        </View>
+        </ScrollView>
         <SuccessModal
           visible={showSuccessModal}
           message="Perubahan profil berhasil disimpan."

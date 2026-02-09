@@ -1,10 +1,10 @@
+import FailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
 import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import Icon from "react-native-vector-icons/Ionicons";
 import { useChangePassword } from "./useChangePassword";
-import FailModal from "@/components/ui/sameReportFailModal";
 
 
 export default function ChangePasswordPage() {
@@ -25,59 +25,65 @@ export default function ChangePasswordPage() {
     return (
         <>
             <Stack.Screen options={{ headerShown: false }} />
-            <View style={styles.container}>
+            <ScrollView
+                contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+                keyboardShouldPersistTaps="handled"
+                showsVerticalScrollIndicator={false}
+            >
+                <View style={styles.container}>
 
-                <View style={styles.headerRow}>
-                    <TouchableOpacity onPress={backToProfile}>
-                        <Icon name="chevron-back" size={28} color="#000" />
-                    </TouchableOpacity>
+                    <View style={styles.headerRow}>
+                        <TouchableOpacity onPress={backToProfile}>
+                            <Icon name="chevron-back" size={28} color="#000" />
+                        </TouchableOpacity>
 
-                    <Text style={styles.headerTitle}>Kata Sandi</Text>
+                        <Text style={styles.headerTitle}>Kata Sandi</Text>
 
-                    <View style={{ width: 28 }} />
+                        <View style={{ width: 28 }} />
+                    </View>
+
+                    <View style={styles.paddingBox}>
+
+                    </View>
+
+                    <View style={styles.content}>
+
+                        <Controller
+                            control={control}
+                            name="password"
+                            render={({ field }) => (
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Password baru"
+                                    placeholderTextColor="#999"
+                                    value={field.value}
+                                    onChangeText={field.onChange}
+                                />
+                            )}
+                        />
+
+                        <Controller
+                            control={control}
+                            name="confirm"
+                            render={({ field }) => (
+                                <TextInput
+                                    style={styles.input}
+                                    placeholder="Konfirmasi password"
+                                    placeholderTextColor="#999"
+                                    value={field.value}
+                                    onChangeText={field.onChange}
+                                />
+                            )}
+                        />
+
+                        <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
+                            <Text style={styles.updateText}>Perbarui</Text>
+                        </TouchableOpacity>
+
+                    </View>
+
                 </View>
-
-                <View style={styles.paddingBox}>
-
-                </View>
-
-                <View style={styles.content}>
-
-                    <Controller
-                        control={control}
-                        name="password"
-                        render={({ field }) => (
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Password baru"
-                                placeholderTextColor="#999"
-                                value={field.value}
-                                onChangeText={field.onChange}
-                            />
-                        )}
-                    />
-
-                    <Controller
-                        control={control}
-                        name="confirm"
-                        render={({ field }) => (
-                            <TextInput
-                                style={styles.input}
-                                placeholder="Konfirmasi password"
-                                placeholderTextColor="#999"
-                                value={field.value}
-                                onChangeText={field.onChange}
-                            />
-                        )}
-                    />
-
-                    <TouchableOpacity style={styles.updateButton} onPress={resolveUpdate}>
-                        <Text style={styles.updateText}>Perbarui</Text>
-                    </TouchableOpacity>
-
-                </View>
-
-            </View>
+            </ScrollView>
             <SuccessModal
                 visible={showSuccessModal}
                 message="Perubahan password berhasil disimpan."

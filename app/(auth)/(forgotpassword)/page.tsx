@@ -2,7 +2,7 @@ import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
 import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useForgotPassword } from "./useForgotPassword";
 
 export default function ForgotPasswordPage() {
@@ -21,44 +21,50 @@ export default function ForgotPasswordPage() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>Lupa Password</Text>
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          <Text style={styles.title}>Lupa Password</Text>
 
-        <Text style={styles.subtitle}>
-          Masukkan email yang terdaftar untuk menerima link reset password.
-        </Text>
-
-        <Controller
-          control={control}
-          name="email"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Email"
-                placeholderTextColor="#999"
-                value={field.value || ""}
-                onChangeText={field.onChange}
-                style={styles.input}
-                keyboardType="email-address"
-                autoCapitalize="none"
-              />
-              {errors.email && (
-                <Text style={styles.error}>{errors.email.message}</Text>
-              )}
-            </>
-          )}
-        />
-
-        <TouchableOpacity
-          onPress={handleSubmit(submitForgotPassword)}
-          style={styles.buttonAccept}
-          disabled={isLoading}
-        >
-          <Text style={styles.buttonText}>
-            {isLoading ? "Mengirim..." : "Kirim Link Reset"}
+          <Text style={styles.subtitle}>
+            Masukkan email yang terdaftar untuk menerima link reset password.
           </Text>
-        </TouchableOpacity>
-      </View>
+
+          <Controller
+            control={control}
+            name="email"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Email"
+                  placeholderTextColor="#999"
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+                {errors.email && (
+                  <Text style={styles.error}>{errors.email.message}</Text>
+                )}
+              </>
+            )}
+          />
+
+          <TouchableOpacity
+            onPress={handleSubmit(submitForgotPassword)}
+            style={styles.buttonAccept}
+            disabled={isLoading}
+          >
+            <Text style={styles.buttonText}>
+              {isLoading ? "Mengirim..." : "Kirim Link Reset"}
+            </Text>
+          </TouchableOpacity>
+        </View>
+      </ScrollView>
         <SuccessModal
             visible={showSuccessModal}
             message="Silahkan cek email anda"

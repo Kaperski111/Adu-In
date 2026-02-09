@@ -2,7 +2,7 @@ import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
 import { router, Stack } from "expo-router";
 import { Controller } from "react-hook-form";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useSignup } from "./useSignup";
 
 export default function SignupPage() {
@@ -24,85 +24,90 @@ export default function SignupPage() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>Akun Baru</Text>
+      <ScrollView
+        contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+        keyboardShouldPersistTaps="handled"
+        showsVerticalScrollIndicator={false}
+      >
+        <View style={styles.container}>
+          <Text style={styles.title}>Akun Baru</Text>
 
-        <Controller
-          control={control}
-          name="email"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Email"
-                value={field.value || ""}
-                onChangeText={field.onChange}
-                style={styles.input}
-              />
-              {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
-            </>
-          )}
-        />
+          <Controller
+            control={control}
+            name="email"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Email"
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                />
+                {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
+              </>
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="username"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Username"
-                value={field.value || ""}
-                onChangeText={field.onChange}
-                style={styles.input}
-              />
-              {errors.username && <Text style={styles.error}>{errors.username.message}</Text>}
-            </>
-          )}
-        />
+          <Controller
+            control={control}
+            name="username"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Username"
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                />
+                {errors.username && <Text style={styles.error}>{errors.username.message}</Text>}
+              </>
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="password"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Password"
-                secureTextEntry
-                value={field.value || ""}
-                onChangeText={field.onChange}
-                style={styles.input}
-              />
-              {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
-            </>
-          )}
-        />
+          <Controller
+            control={control}
+            name="password"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Password"
+                  secureTextEntry
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                />
+                {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
+              </>
+            )}
+          />
 
-        <Controller
-          control={control}
-          name="confirm"
-          render={({ field }) => (
-            <>
-              <TextInput
-                placeholder="Konfirmasi Password"
-                secureTextEntry
-                value={field.value || ""}
-                onChangeText={field.onChange}
-                style={styles.input}
-              />
-              {errors.confirm && <Text style={styles.error}>{errors.confirm.message}</Text>}
-            </>
-          )}
-        />
-        <TouchableOpacity onPress={() => router.replace("/(auth)/(login)/page")}>
-          <Text style={styles.backToLogin}>Sudah punya akun? Masuk</Text>
-        </TouchableOpacity>
+          <Controller
+            control={control}
+            name="confirm"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Konfirmasi Password"
+                  secureTextEntry
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                />
+                {errors.confirm && <Text style={styles.error}>{errors.confirm.message}</Text>}
+              </>
+            )}
+          />
+          <TouchableOpacity onPress={() => router.replace("/(auth)/(login)/page")}>
+            <Text style={styles.backToLogin}>Sudah punya akun? Masuk</Text>
+          </TouchableOpacity>
 
 
-        <TouchableOpacity onPress={handleSubmit(handleSignup)} style={styles.signupButton}>
-          <Text style={styles.signupText}>Buat Akun</Text>
-        </TouchableOpacity>
+          <TouchableOpacity onPress={handleSubmit(handleSignup)} style={styles.signupButton}>
+            <Text style={styles.signupText}>Buat Akun</Text>
+          </TouchableOpacity>
 
-      </View>
-
+        </View>
+      </ScrollView>
       <SuccessModal
         visible={showSuccessModal}
         message="Akun berhasil dibuat, mohon verifikasi akun di email anda."

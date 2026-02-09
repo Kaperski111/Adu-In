@@ -2,7 +2,7 @@ import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
 import { Stack, useLocalSearchParams } from "expo-router";
 import { Controller } from "react-hook-form";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useResetPassword } from "./useResetPassword";
 
 export default function ResetPasswordPage() {
@@ -21,53 +21,59 @@ export default function ResetPasswordPage() {
     return (
         <>
         <Stack.Screen options={{ headerShown: false }} />
-        <View style={styles.container}>
-            <Text style={styles.title}>Reset Password</Text>
+        <ScrollView
+            contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+            keyboardShouldPersistTaps="handled"
+            showsVerticalScrollIndicator={false}
+        >
+            <View style={styles.container}>
+                <Text style={styles.title}>Reset Password</Text>
 
-            <Controller
-                control={control}
-                name="password"
-                render={({ field, fieldState }) => (
-                    <>
-                        <TextInput
-                            placeholder="Password Baru"
-                            placeholderTextColor="#999"
-                            secureTextEntry
-                            value={field.value}
-                            onChangeText={field.onChange}
-                            style={styles.input}
-                        />
-                        {fieldState.error && <Text style={styles.error}>{fieldState.error.message}</Text>}
-                    </>
-                )}
-            />
+                <Controller
+                    control={control}
+                    name="password"
+                    render={({ field, fieldState }) => (
+                        <>
+                            <TextInput
+                                placeholder="Password Baru"
+                                placeholderTextColor="#999"
+                                secureTextEntry
+                                value={field.value}
+                                onChangeText={field.onChange}
+                                style={styles.input}
+                            />
+                            {fieldState.error && <Text style={styles.error}>{fieldState.error.message}</Text>}
+                        </>
+                    )}
+                />
 
-            <Controller
-                control={control}
-                name="confirmPassword"
-                render={({ field, fieldState }) => (
-                    <>
-                        <TextInput
-                            placeholder="Konfirmasi Password"
-                            placeholderTextColor="#999"
-                            secureTextEntry
-                            value={field.value}
-                            onChangeText={field.onChange}
-                            style={styles.input}
-                        />
-                        {fieldState.error && <Text style={styles.error}>{fieldState.error.message}</Text>}
-                    </>
-                )}
-            />
+                <Controller
+                    control={control}
+                    name="confirmPassword"
+                    render={({ field, fieldState }) => (
+                        <>
+                            <TextInput
+                                placeholder="Konfirmasi Password"
+                                placeholderTextColor="#999"
+                                secureTextEntry
+                                value={field.value}
+                                onChangeText={field.onChange}
+                                style={styles.input}
+                            />
+                            {fieldState.error && <Text style={styles.error}>{fieldState.error.message}</Text>}
+                        </>
+                    )}
+                />
 
-            <TouchableOpacity
-                onPress={handleSubmit(onSubmit)}
-                style={styles.buttonAccept}
-                disabled={isLoading}
-            >
-                <Text style={styles.buttonText}>{isLoading ? "Mengirim..." : "Simpan Password"}</Text>
-            </TouchableOpacity>
-        </View>
+                <TouchableOpacity
+                    onPress={handleSubmit(onSubmit)}
+                    style={styles.buttonAccept}
+                    disabled={isLoading}
+                >
+                    <Text style={styles.buttonText}>{isLoading ? "Mengirim..." : "Simpan Password"}</Text>
+                </TouchableOpacity>
+            </View>
+        </ScrollView>
 
         <SuccessModal
             visible={showSuccessModal}

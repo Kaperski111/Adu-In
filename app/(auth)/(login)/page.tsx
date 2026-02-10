@@ -2,7 +2,7 @@ import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
 import { Stack, useRouter } from "expo-router";
 import { Controller } from "react-hook-form";
-import { StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
+import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useLogin } from "./useLogin";
 
 export default function LoginPage() {
@@ -24,72 +24,78 @@ export default function LoginPage() {
   return (
     <>
       <Stack.Screen options={{ headerShown: false }} />
-      <View style={styles.container}>
-        <Text style={styles.title}>Hai, Selamat Datang!</Text>
-        
-{/* <Link href={{ pathname: "resetpassword" }}>Go</Link> */}
-      <Controller
-        control={control}
-        name="email"
-        render={({ field }) => (
-          <>
-            <TextInput
-              placeholder="Email"
-              placeholderTextColor="#999"
-              value={field.value || ""}
-              onChangeText={field.onChange}
-              style={styles.input}
-              keyboardType="email-address"
-              autoCapitalize="none"
-            />
-            {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
-          </>
-        )}
-      />
+        <ScrollView
+          contentContainerStyle={{ flexGrow: 1, paddingBottom: 24 }}
+          keyboardShouldPersistTaps="handled"
+          showsVerticalScrollIndicator={false}
+        >
+        <View style={styles.container}>
+          <Text style={styles.title}>Hai, Selamat Datang!</Text>
+          
+          <Controller
+            control={control}
+            name="email"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Email"
+                  placeholderTextColor="#999"
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                  keyboardType="email-address"
+                  autoCapitalize="none"
+                />
+                {errors.email && <Text style={styles.error}>{errors.email.message}</Text>}
+              </>
+            )}
+          />
 
-      <Controller
-        control={control}
-        name="password"
-        render={({ field }) => (
-          <>
-            <TextInput
-              placeholder="Password"
-              placeholderTextColor="#999"
-              secureTextEntry
-              value={field.value || ""}
-              onChangeText={field.onChange}
-              style={styles.input}
-              autoCapitalize="none"
-            />
-            {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
-          </>
-        )}
-      />
-      <TouchableOpacity
-        onPress={handleForgotPassword}
-        style={styles.forgotPasswordContainer}
-      >
-        <Text style={styles.forgotPasswordText}>Lupa password?</Text>
-      </TouchableOpacity>
+          <Controller
+            control={control}
+            name="password"
+            render={({ field }) => (
+              <>
+                <TextInput
+                  placeholder="Password"
+                  placeholderTextColor="#999"
+                  secureTextEntry
+                  value={field.value || ""}
+                  onChangeText={field.onChange}
+                  style={styles.input}
+                  autoCapitalize="none"
+                />
+                {errors.password && <Text style={styles.error}>{errors.password.message}</Text>}
+              </>
+            )}
+          />
+          <TouchableOpacity
+            onPress={handleForgotPassword}
+            style={styles.forgotPasswordContainer}
+          >
+            <Text style={styles.forgotPasswordText}>Lupa password?</Text>
+          </TouchableOpacity>
 
-      <TouchableOpacity 
-        onPress={() => {
-          try {
-            handleSubmit(validateLogin)();
-          } catch (error) {
-            console.log("Button press error:", error);
-          }
-        }} 
-        style={styles.loginButton}
-        disabled={isLoading}
-      >
-        <Text style={styles.loginText}>{isLoading ? "Loading..." : "Masuk"}</Text>
-      </TouchableOpacity>
+          <TouchableOpacity 
+            onPress={() => {
+              try {
+                handleSubmit(validateLogin)();
+              } catch (error) {
+                console.log("Button press error:", error);
+              }
+            }} 
+            style={styles.loginButton}
+            disabled={isLoading}
+          >
+            <Text style={styles.loginText}>{isLoading ? "Loading..." : "Masuk"}</Text>
+          </TouchableOpacity>
 
-      <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
-        <Text style={styles.signupText}>Buat Akun Baru</Text>
-      </TouchableOpacity>
-    </View>
+          <TouchableOpacity onPress={() => router.push("/(auth)/(signup)/page")}>
+            <Text style={styles.signupText}>Buat Akun Baru</Text>
+          </TouchableOpacity>
+        </View> 
+      </ScrollView>
+      
       <SuccessModal
         visible={showSuccessModal}
         message="Perubahan berhasil disimpan dan menunggu persetujuan."

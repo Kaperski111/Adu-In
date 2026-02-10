@@ -61,6 +61,7 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
 
   const handleCloseModal = () => {
     setShowSuccessModal(false);
+    router.dismissAll();
     router.replace("/(auth)/(login)/page");
   }
   const handleCloseSameReportModal = () => setShowSameReportModal(false);

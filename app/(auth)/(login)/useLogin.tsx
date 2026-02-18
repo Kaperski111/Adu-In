@@ -18,8 +18,8 @@ export const useLogin = () => {
     } = useForm<LoginInput>({
         resolver: zodResolver(loginSchema),
         defaultValues: {
-        email: "",
-        password: "",
+            email: "",
+            password: "",
         },
     });
     const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -30,10 +30,10 @@ export const useLogin = () => {
 
     const validateLogin = async (data: LoginInput) => {
         if (isLoading) return; // Prevent double submit
-        
+
         try {
             setIsLoading(true);
-            
+
             if (!data || !data.email || !data.password) {
                 setFailMessage("Email dan password harus diisi");
                 setShowSameReportModal(true);
@@ -55,7 +55,7 @@ export const useLogin = () => {
                 await supabase.auth.signInWithPassword({
                     email: email,
                     password: password,
-            });
+                });
 
             if (error) {
                 console.log("Login error:", error);
@@ -98,11 +98,11 @@ export const useLogin = () => {
             try {
                 const sessionString = JSON.stringify(session);
                 const userString = JSON.stringify(user);
-                
+
                 if (!sessionString || !userString) {
                     throw new Error("Gagal memproses data session");
                 }
-                
+
                 await AsyncStorage.setItem("supabase_session", sessionString);
                 await AsyncStorage.setItem("currentUser", userString);
             } catch (storageError: any) {
@@ -173,7 +173,7 @@ export const useLogin = () => {
     };
 
 
-    return{
+    return {
         validateLogin,
         control,
         handleSubmit,

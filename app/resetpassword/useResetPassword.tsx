@@ -29,15 +29,28 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
 
   useEffect(() => {
     const initRecoverySession = async () => {
-      if (type === "recovery" && accessToken && refreshToken) {
-        const { error } = await supabase.auth.setSession({
-          access_token: accessToken,
-          refresh_token: refreshToken,
-        });
+      // Validate: if not a recovery link, redirect to login
+      if (type !== "recovery" || !accessToken || !refreshToken) {
+        console.log("Invalid reset password access - redirecting to login");
+        router.replace("/(auth)/(login)/page");
+        return;
+      }
 
-        if (error) {
-          setShowSameReportModal(true);
-        }
+      // Try to set session with provided tokens
+      const { error } = await supabase.auth.setSession({
+        access_token: accessToken,
+        refresh_token: refreshToken,
+      });
+
+      // Handle invalid/expired tokens
+      if (error) {
+        console.log("Invalid/expired token:", error.message);
+        setShowSameReportModal(true);
+
+        // Redirect to login after 2 seconds (give user time to read error)
+        setTimeout(() => {
+          router.replace("/(auth)/(login)/page");
+        }, 2000);
       }
     };
 
@@ -64,7 +77,11 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
     router.dismissAll();
     router.replace("/(auth)/(login)/page");
   }
-  const handleCloseSameReportModal = () => setShowSameReportModal(false);
+  const handleCloseSameReportModal = () => {
+    setShowSameReportModal(false);
+    // Redirect to login when error modal is closed
+    router.replace("/(auth)/(login)/page");
+  };
 
   return {
     control,

@@ -1,15 +1,14 @@
 import { supabase } from "@/lib/supabase";
 import { ResetPasswordForm, resetPasswordSchema } from "@/schema/resetPassword-schema";
 import { zodResolver } from "@hookform/resolvers/zod";
+import * as Linking from "expo-linking";
 import { useRouter } from "expo-router";
-import { useEffect, useState } from "react";
+import { useEffect, useRef, useState } from "react";
 import { useForm } from "react-hook-form";
 
-export const useResetPassword = (searchParams: Record<string, string | undefined>) => {
+export const useResetPassword = () => {
   const router = useRouter();
-  const accessToken = searchParams.access_token;
-  const refreshToken = searchParams.refresh_token;
-  const type = searchParams.type;
+  const hasProcessedRef = useRef(false);
 
   const [isLoading, setIsLoading] = useState(false);
   const [showSuccessModal, setShowSuccessModal] = useState(false);
@@ -27,45 +26,71 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
     },
   });
 
+  const normalizeParam = (param?: string | string[]) => {
+    if (!param) return null;
+    return Array.isArray(param) ? param[0] : param;
+  };
+
+  const handleRecoveryLink = async (url: string, source: "cold" | "runtime") => {
+
+    if (hasProcessedRef.current) {
+      return;
+    }
+
+    const parsed = Linking.parse(url);
+    
+    const rawType = parsed.queryParams?.type;
+    const rawToken = parsed.queryParams?.token;
+
+    const type = normalizeParam(rawType);
+    const token = normalizeParam(rawToken);
+
+
+    if (type !== "recovery" || !token) {
+      return;
+    }
+
+    hasProcessedRef.current = true;
+
+    const { error } = await supabase.auth.exchangeCodeForSession(token);
+
+    if (error) {
+      setShowSameReportModal(true);
+      return;
+    }
+
+  };
+
   useEffect(() => {
-    const initRecoverySession = async () => {
-      // Validate: if not a recovery link, redirect to login
-      if (type !== "recovery" || !accessToken || !refreshToken) {
-        console.log("Invalid reset password access - redirecting to login");
-        router.replace("/(auth)/(login)/page");
-        return;
+    Linking.getInitialURL().then((url) => {
+      if (url) {
+        handleRecoveryLink(url, "cold");
       }
+    });
+  }, []);
 
-      // Try to set session with provided tokens
-      const { error } = await supabase.auth.setSession({
-        access_token: accessToken,
-        refresh_token: refreshToken,
-      });
+  useEffect(() => {
+    const sub = Linking.addEventListener("url", ({ url }) => {
+      handleRecoveryLink(url, "runtime");
+    });
 
-      // Handle invalid/expired tokens
-      if (error) {
-        console.log("Invalid/expired token:", error.message);
-        setShowSameReportModal(true);
-
-        // Redirect to login after 2 seconds (give user time to read error)
-        setTimeout(() => {
-          router.replace("/(auth)/(login)/page");
-        }, 2000);
-      }
-    };
-
-    initRecoverySession();
-  }, [accessToken, refreshToken, type]);
+    return () => sub.remove();
+  }, []);
 
   const onSubmit = async (data: ResetPasswordForm) => {
     try {
       setIsLoading(true);
 
-      const { error } = await supabase.auth.updateUser({ password: data.password });
-      if (error) throw error;
+      const { error } = await supabase.auth.updateUser({
+        password: data.password,
+      });
+
+      if (error) {
+        throw error;
+      }
 
       setShowSuccessModal(true);
-    } catch (err: any) {
+    } catch {
       setShowSameReportModal(true);
     } finally {
       setIsLoading(false);
@@ -74,13 +99,11 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
 
   const handleCloseModal = () => {
     setShowSuccessModal(false);
-    router.dismissAll();
     router.replace("/(auth)/(login)/page");
-  }
+  };
+
   const handleCloseSameReportModal = () => {
     setShowSameReportModal(false);
-    // Redirect to login when error modal is closed
-    router.replace("/(auth)/(login)/page");
   };
 
   return {
@@ -89,8 +112,6 @@ export const useResetPassword = (searchParams: Record<string, string | undefined
     errors,
     isLoading,
     onSubmit,
-    accessToken,
-    type,
     showSuccessModal,
     showSameReportModal,
     handleCloseModal,

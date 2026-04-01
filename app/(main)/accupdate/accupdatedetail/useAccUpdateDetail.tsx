@@ -51,8 +51,6 @@ export default function useReportDetail() {
             alamat: report.alamat,
             tanggal: report.tanggal,
             deskripsi: report.deskripsi,
-            // Gunakan image_url dari report sebagai gambar lama (sebelum update)
-            // Jika old_image_url tidak ada, gunakan image_url dari report
             imageUrlLama: controller.old_image_url || report.image_url,
             imageUrlBaru: controller.new_image_url || report.image_url,
             statusLama: controller.old_status as LaporanStatus,
@@ -66,7 +64,6 @@ export default function useReportDetail() {
             deskripsi: report.deskripsi,
             statusLama: controller.old_status,
             statusBaru: controller.new_status,
-            // Gunakan image_url dari report sebagai gambar lama jika old_image_url tidak ada
             imageUrlLama: controller.old_image_url || report.image_url,
             imageUrlBaru: controller.new_image_url || report.image_url,
         });
@@ -143,7 +140,7 @@ export default function useReportDetail() {
         setLoading(false);
         setSuccessMessage("Update Laporan Telah Disetujui");
         setShowSuccessModal(true);
-        setShouldNavigateBack(true); // Flag untuk navigate back setelah modal ditutup
+        setShouldNavigateBack(true); 
     };
 
     const rejectReport = async () => {
@@ -151,15 +148,14 @@ export default function useReportDetail() {
 
         setLoading(true);
 
-        // Ambil controller yang spesifik (yang terbaru untuk report_id ini)
         const { data: controller, error: controllerError } = await supabase
             .from("reports_controller")
             .select("id")
             .eq("report_id", id)
-            .eq("status", 0) // Hanya yang masih pending
+            .eq("status", 0)
             .order("created_at", { ascending: false })
             .limit(1)
-            .maybeSingle(); // Gunakan maybeSingle() untuk handle case tidak ada hasil
+            .maybeSingle(); 
 
         if (controllerError) {
             console.error("Failed to fetch reports_controller:", controllerError);
@@ -167,7 +163,6 @@ export default function useReportDetail() {
             return;
         }
 
-        // Jika tidak ada controller yang pending, berarti sudah di-handle sebelumnya
         if (!controller) {
             console.log("No pending controller found for this report");
             setLoading(false);

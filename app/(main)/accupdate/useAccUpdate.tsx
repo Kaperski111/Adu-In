@@ -120,6 +120,6 @@ export default function useAccUpdate() {
         loading,
         activeTab,
         onTabPress,
-        fetchData, // Expose fetchData untuk manual refresh
+        fetchData, 
     };
 }

@@ -1,12 +1,11 @@
 import SameReportFailModal from "@/components/ui/sameReportFailModal";
 import SuccessModal from "@/components/ui/successModal";
-import { Stack, useLocalSearchParams } from "expo-router";
+import { Stack } from "expo-router";
 import { Controller } from "react-hook-form";
 import { ScrollView, StyleSheet, Text, TextInput, TouchableOpacity, View } from "react-native";
 import { useResetPassword } from "./useResetPassword";
 
 export default function ResetPasswordPage() {
-    const searchParams = useLocalSearchParams<Record<string, string>>();
     const {
         control,
         handleSubmit,
@@ -16,7 +15,7 @@ export default function ResetPasswordPage() {
         showSameReportModal,
         handleCloseModal,
         handleCloseSameReportModal
-    } = useResetPassword(searchParams);
+    } = useResetPassword();
 
     return (
         <>

@@ -29,14 +29,12 @@ export interface Report {
   status: LaporanStatus; // Auto-generated (default: "PENDING")
 }
 
-// Update report input (untuk edit, beberapa field bisa diubah)
 export interface UpdateReportInput {
   namaPelapor?: string;
   judul?: string;
   deskripsi?: string;
   status?: LaporanStatus;
   imageUrl?: string;
-  // id, tanggal, location biasanya tidak bisa diubah setelah dibuat
 }
 export interface AccUpdateReportInput {
   namaPelapor?: string;
@@ -46,16 +44,15 @@ export interface AccUpdateReportInput {
   statusBaru?: LaporanStatus;
   imageUrlLama?: string;
   imageUrlBaru?: string;
-  // id, tanggal, location biasanya tidak bisa diubah setelah dibuat
 }
 
 export interface AccUpdateReport{
-  id: string; // Auto-generated (UUID atau database ID)
+  id: string; 
   namaPelapor: string;
   judul: string;
-  location: Location; // Koordinat GPS: { latitude: number, longitude: number }
-  alamat: string; // Alamat hasil reverse geocode dari location (contoh: "Jalan Kalimantan Blok B No 133")
-  tanggal: string; // Auto-generated (ISO string atau formatted date)
+  location: Location; 
+  alamat: string; 
+  tanggal: string; 
   deskripsi: string;
   imageUrlLama: string;
   imageUrlBaru: string;

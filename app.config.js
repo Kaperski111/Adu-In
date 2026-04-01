@@ -25,7 +25,7 @@ export default{
       "package": "com.anonymous.aduin",
       "config": {
         "googleMaps": {
-          "apiKey": process.env.GOOGLE_MAPS_API_KEY || process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY || "AIzaSyAKL6aR4_d2UBZ0-tlIlXoh4y8pwCA5he4"
+          "apiKey": process.env.EXPO_PUBLIC_GOOGLE_MAPS_API_KEY
         }
       }
     },
